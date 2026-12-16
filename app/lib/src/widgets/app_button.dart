@@ -5,14 +5,16 @@ import '../theme/app_text.dart';
 import 'app_loading.dart';
 import 'motion.dart';
 
-/// `.btn-p` (primary/blue), `.btn-g` (green), `.btn-o` (outline).
+/// Full-width pill button: primary (blue), green, outline, danger, and
+/// dangerOutline.
 ///
 /// [dangerOutline] — a coral-bordered, coral-text, transparent-background
 /// button for a cautionary-but-not-final action (request a withdrawal,
-/// stop a recovery, cancel something). Used to be hand-rolled with the
-/// same `OutlinedButton` + `AppColors.coral.withValues(alpha: 0.4)` border
-/// in three separate places (`SavingsScreen`, `RecoveryStartScreen`,
-/// `RecoveryWaitingScreen`) before being promoted here.
+/// stop a recovery, cancel something).
+///
+/// 2026 UI pass: pill shape, 54pt tall, squeeze-and-bounce on press (see
+/// [Pressable]). A disabled filled button turns into a quiet grey pill
+/// rather than a faded blue one, so "can't tap yet" reads at a glance.
 enum AppButtonVariant { primary, green, outline, danger, dangerOutline }
 
 class AppButton extends StatelessWidget {
@@ -35,65 +37,61 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveOnPressed = isLoading ? null : onPressed;
-    final (Color background, Color foreground, Border? border) =
+    final disabled = effectiveOnPressed == null && !isLoading;
+    final filled = variant == AppButtonVariant.primary ||
+        variant == AppButtonVariant.green ||
+        variant == AppButtonVariant.danger;
+
+    var (Color background, Color foreground, Color? borderColor) =
         switch (variant) {
       AppButtonVariant.primary => (AppColors.blue, Colors.white, null),
-      AppButtonVariant.green => (AppColors.green, AppColors.onGreen, null),
+      AppButtonVariant.green => (AppColors.greenFill, AppColors.onGreen, null),
       AppButtonVariant.outline => (
           Colors.transparent,
-          AppColors.ink2,
-          Border.all(color: AppColors.line2),
+          AppColors.ink,
+          AppColors.line2,
         ),
       AppButtonVariant.danger => (AppColors.coral, Colors.white, null),
       AppButtonVariant.dangerOutline => (
           Colors.transparent,
           AppColors.coral,
-          Border.all(color: AppColors.coral.withValues(alpha: 0.4)),
+          AppColors.coral.withValues(alpha: 0.45),
         ),
     };
+    if (disabled && filled) {
+      background = AppColors.navy700;
+      foreground = AppColors.ink3;
+    }
 
-    return SizedBox(
-      width: double.infinity,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(14),
-        elevation: effectiveOnPressed == null
-            ? 0
-            : (variant == AppButtonVariant.primary ||
-                    variant == AppButtonVariant.green
-                ? 6
-                : 0),
-        shadowColor: effectiveOnPressed == null
-            ? Colors.transparent
-            : AppColors.blue.withValues(alpha: 0.3),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: effectiveOnPressed == null
-              ? null
-              : () {
-                  Haptics.select();
-                  effectiveOnPressed();
-                },
-          child: Container(
-            decoration: BoxDecoration(
-              border: border,
-              borderRadius: BorderRadius.circular(14),
+    return Semantics(
+      button: true,
+      enabled: effectiveOnPressed != null,
+      child: Pressable(
+        onTap: effectiveOnPressed,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 54),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 18),
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(
+            color: background,
+            shape: StadiumBorder(
+              side: borderColor == null
+                  ? BorderSide.none
+                  : BorderSide(color: borderColor, width: 1.5),
             ),
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            alignment: Alignment.center,
-            child: Opacity(
-              opacity: effectiveOnPressed == null ? 0.45 : 1.0,
-              child: isLoading
-                  ? BusyLabel(text: label, color: foreground)
-                  : Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: AppText.ui(
-                          size: 14.5,
-                          weight: FontWeight.w700,
-                          color: foreground),
-                    ),
-            ),
+          ),
+          child: Opacity(
+            opacity: disabled && !filled ? 0.5 : 1.0,
+            child: isLoading
+                ? BusyLabel(text: label, color: foreground)
+                : Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: AppText.ui(
+                        size: 16, weight: FontWeight.w700, color: foreground),
+                  ),
           ),
         ),
       ),
