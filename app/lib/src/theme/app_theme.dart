@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_text.dart';
 
-/// `--r: 14px` in the mockup — the standard card/screen corner radius.
-const double kRadius = 14.0;
+/// Standard card/screen corner radius (grouped cards in the 2026 UI pass).
+const double kRadius = 18.0;
 const double kBtnRadius = 11.0;
 
 ThemeData buildAppTheme() {
@@ -32,21 +32,39 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       elevation: 0,
     ),
-    // Call sites used to set only `activeThumbColor`, leaving the track and
-    // the "off" thumb on Material's stock colors — inconsistent on the two
-    // light presets in particular, where the default track reads as a
-    // similar grey to the surrounding card rather than a deliberate "off"
-    // state. Themed once here so every `Switch` in the app (not just the
-    // ones a call site remembered to style) follows the current palette.
+    // One smooth, iPhone-style slide for every route on every platform
+    // (Android's default zoom/fade felt abrupt between flow steps). It also
+    // gives the edge-swipe back gesture.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: AppColors.navy800,
+      surfaceTintColor: Colors.transparent,
+      modalBackgroundColor: AppColors.navy800,
+      showDragHandle: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+    ),
+    // iOS-style switches: green when on, white thumb. Themed once here so
+    // every `Switch` in the app follows the current palette.
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? AppColors.blue
-            : AppColors.ink3,
+            ? Colors.white
+            : (AppColors.isLight ? Colors.white : AppColors.ink2),
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? AppColors.blue.withValues(alpha: 0.3)
+            ? AppColors.greenFill
             : AppColors.navy600,
       ),
       trackOutlineColor: WidgetStateProperty.all(Colors.transparent),

@@ -23,8 +23,13 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Plain cards carry no outline on the OLED theme (black page, near-black
+    // card is enough contrast) and a soft lift on light themes.
     final (Color border, Color fill) = switch (variant) {
-      AppCardVariant.plain => (AppColors.line, AppColors.navy800),
+      AppCardVariant.plain => (
+          AppColors.isLight ? AppColors.line : Colors.transparent,
+          AppColors.navy800
+        ),
       AppCardVariant.selected => (
           AppColors.blue,
           AppColors.blue.withValues(alpha: 0.102)
@@ -50,26 +55,28 @@ class AppCard extends StatelessWidget {
         color: fill,
         border: Border.all(color: border),
         borderRadius: BorderRadius.circular(kRadius),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        boxShadow: AppColors.isLight
+            ? const [
+                BoxShadow(
+                    color: Color(0x0F0B1630),
+                    blurRadius: 2,
+                    offset: Offset(0, 1)),
+                BoxShadow(
+                    color: Color(0x0D0B1630),
+                    blurRadius: 24,
+                    offset: Offset(0, 8)),
+              ]
+            : null,
       ),
       child: child,
     );
 
     if (onTap == null) return card;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          Haptics.select();
-          onTap!();
-        },
-        borderRadius: BorderRadius.circular(kRadius),
+    return Semantics(
+      button: true,
+      child: Pressable(
+        onTap: onTap,
+        pressedScale: 0.98,
         child: card,
       ),
     );

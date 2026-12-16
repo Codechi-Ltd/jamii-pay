@@ -27,29 +27,42 @@ bool reduceMotion(BuildContext context) =>
     MediaQuery.of(context).disableAnimations ||
     MediaQuery.of(context).accessibleNavigation;
 
-/// Premium pressable: 3% scale down + slight dim in 150ms, spring back.
-/// Replaces dead `InkWell`-only cells (quick actions, cards) that gave no
-/// physical acknowledgement — "did my tap land?" is terrifying with money.
+/// Premium pressable: squeezes in while the finger is down, then springs
+/// back with a small overshoot on release (the 2026 UI pass's "press"
+/// feel). Replaces dead `InkWell`-only cells (quick actions, cards) that
+/// gave no physical acknowledgement — "did my tap land?" is terrifying with
+/// money.
 class Pressable extends StatefulWidget {
   const Pressable(
-      {super.key, required this.child, this.onTap, this.borderRadius});
+      {super.key,
+      required this.child,
+      this.onTap,
+      this.borderRadius,
+      this.pressedScale = 0.96,
+      this.haptic = true});
 
   final Widget child;
   final VoidCallback? onTap;
   final BorderRadius? borderRadius;
 
+  /// How far it squeezes in. Large surfaces (cards) look better at ~0.98.
+  final double pressedScale;
+
+  /// Set false when the caller already fires its own haptic.
+  final bool haptic;
+
   @override
   State<Pressable> createState() => _PressableState();
 }
 
-class _PressableState extends State<Pressable>
-    with SingleTickerProviderStateMixin {
+class _PressableState extends State<Pressable> {
   bool _down = false;
 
   @override
   Widget build(BuildContext context) {
     final reduce = reduceMotion(context);
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTapDown: (_) {
         if (widget.onTap == null) return;
         setState(() => _down = true);
@@ -57,17 +70,21 @@ class _PressableState extends State<Pressable>
       onTapUp: (_) {
         if (widget.onTap == null) return;
         setState(() => _down = false);
-        Haptics.select();
+        if (widget.haptic) Haptics.select();
         widget.onTap!();
       },
       onTapCancel: () => setState(() => _down = false),
       child: AnimatedScale(
-        scale: !reduce && _down ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
+        scale: !reduce && _down ? widget.pressedScale : 1.0,
+        // Quick in, springy out: the squeeze lands immediately under the
+        // finger, the release bounces back.
+        duration: _down
+            ? const Duration(milliseconds: 90)
+            : const Duration(milliseconds: 420),
+        curve: _down ? Curves.easeOut : Curves.easeOutBack,
         child: AnimatedOpacity(
-          opacity: _down ? 0.85 : 1.0,
-          duration: const Duration(milliseconds: 150),
+          opacity: _down ? 0.9 : 1.0,
+          duration: const Duration(milliseconds: 120),
           child: widget.child,
         ),
       ),

@@ -2,17 +2,18 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Type tokens matching `--display` (Bricolage Grotesque), `--ui` (Plus
-/// Jakarta Sans), and `--mono` (JetBrains Mono) from the mockup, plus the
-/// specific per-screen sizes used throughout it (`.scr-title`, `.bal`,
-/// `.handle`, `.timer`, etc).
+/// Type tokens: Plus Jakarta Sans for headings and UI, JetBrains Mono for
+/// payment names, codes and eyebrows. Headings used to be Bricolage
+/// Grotesque; the 2026 UI pass moved them to Plus Jakarta Sans ExtraBold
+/// (Bricolage read as "generated"). `display()` keeps its name so call
+/// sites don't change.
 ///
 /// Bundled as local assets (`assets/fonts/`, see `pubspec.yaml` `fonts:`
 /// and `tool/fetch_fonts.py`) — fully offline, zero first-paint FOUT on
 /// cheap phones and patchy data. Weights resolve through the family
 /// declarations, so call sites keep passing `FontWeight` normally.
 abstract final class AppText {
-  static const _displayFamily = 'BricolageGrotesque';
+  static const _displayFamily = 'PlusJakartaSans';
   static const _uiFamily = 'PlusJakartaSans';
   static const _monoFamily = 'JetBrainsMono';
 
@@ -61,7 +62,7 @@ abstract final class AppText {
 
   /// `.scr-title` — the big headline at the top of most onboarding/flow
   /// screens.
-  static TextStyle screenTitle({double size = 25}) =>
+  static TextStyle screenTitle({double size = 28}) =>
       display(size: size, height: 1.12);
 
   /// `.scr-sub` — never below 12.5 in practice; premium pass floors body

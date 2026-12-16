@@ -22,42 +22,60 @@ class InfoBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color border, Color fill, Color iconColor) = switch (tone) {
+    // 2026 UI pass: every tone is a calm card with a small coloured icon
+    // tile. Warnings no longer paint the whole box yellow (it read as
+    // alarming and "generated"); only danger keeps a tinted background,
+    // because that one should stop you.
+    final (Color fill, Color tileBg, Color tileFg) = switch (tone) {
       BannerTone.success => (
-          AppColors.green.withValues(alpha: 0.302),
-          AppColors.green.withValues(alpha: 0.09),
-          AppColors.green
+          AppColors.navy800,
+          AppColors.greenFill,
+          AppColors.onGreen
         ),
       BannerTone.warning => (
-          AppColors.amber.withValues(alpha: 0.302),
-          AppColors.amber.withValues(alpha: 0.09),
-          AppColors.amber
+          AppColors.navy800,
+          AppColors.navy700,
+          AppColors.isLight ? AppColors.amber : AppColors.ink2
         ),
       BannerTone.danger => (
-          AppColors.coral.withValues(alpha: 0.302),
-          AppColors.coral.withValues(alpha: 0.09),
-          AppColors.coral
+          AppColors.coral.withValues(alpha: AppColors.isLight ? 0.08 : 0.14),
+          AppColors.coral,
+          Colors.white
         ),
-      BannerTone.info => (AppColors.line2, AppColors.navy800, AppColors.ink2),
+      BannerTone.info => (AppColors.navy800, AppColors.blue, Colors.white),
     };
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: fill,
-        border: Border.all(color: border),
+        border: AppColors.isLight && tone != BannerTone.danger
+            ? Border.all(color: AppColors.line)
+            : null,
         borderRadius: BorderRadius.circular(kRadius),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 17, color: iconColor),
-          const SizedBox(width: 10),
+          Container(
+            width: 30,
+            height: 30,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: tileBg,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(icon, size: 16, color: tileFg),
+          ),
+          const SizedBox(width: 12),
           Expanded(
-            child: Text(text,
-                style:
-                    AppText.ui(size: 12, color: AppColors.ink2, height: 1.5)),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(text,
+                  style: AppText.ui(
+                      size: 13, color: AppColors.ink2, height: 1.5)),
+            ),
           ),
         ],
       ),

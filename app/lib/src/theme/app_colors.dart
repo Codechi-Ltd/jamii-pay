@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-/// Colour tokens — mirrors the four themes in
-/// `designs/jammii-pay-prototype.html`'s `THEMES` array (`classic-dark`,
-/// `classic-light`, `ocean-dark`, `ocean-light`; `mockup.html`'s static
-/// `:root` block is exactly `classic-dark`'s values, which is why this
-/// used to be `const`). Fields are mutable and repointed by
+/// Colour tokens. Fields are mutable and repointed by
 /// [ThemeStore.setPreset] so every screen picks up a new palette on the
 /// next rebuild — nothing here holds the *current* theme, it holds
 /// whatever theme was last applied.
+///
+/// The token names (`navy900`…) predate the 2026 UI pass and are kept so no
+/// screen has to change: read them as roles, not hues —
+/// `navy900` = page background, `navy800` = card, `navy700` = raised
+/// surface (chips, inputs, sheets), `navy600` = pressed/track.
 abstract final class AppColors {
   static Color navy900 = _classicDark.navy900;
   static Color navy800 = _classicDark.navy800;
@@ -21,16 +22,30 @@ abstract final class AppColors {
   static Color ink2 = _classicDark.ink2;
   static Color ink3 = _classicDark.ink3;
 
+  /// Fill colour for primary buttons and selected states.
   static Color blue = _classicDark.blue;
+
+  /// Blue for *text* on the page background (back buttons, links). On the
+  /// dark theme the fill blue is too dim to read as text on black, so links
+  /// get a lighter tint; on light themes it's the same as [blue].
+  static Color link = _classicDark.link;
+
+  /// Green for text, icons and amounts ("+$40.00", "Available").
   static Color green = _classicDark.green;
+
+  /// Solid green for filled buttons and check badges. Paired with [onGreen].
+  static Color greenFill = _classicDark.greenFill;
+
   static Color coral = _classicDark.coral;
   static Color amber = _classicDark.amber;
 
-  /// Text colour that sits on top of `green`-filled surfaces (buttons,
+  /// Text colour that sits on top of green-filled surfaces (buttons,
   /// check marks).
   static Color onGreen = _classicDark.onGreen;
 
   static Brightness brightness = _classicDark.brightness;
+
+  static bool get isLight => brightness == Brightness.light;
 
   static void apply(AppPalette palette) {
     brightness = palette.brightness;
@@ -44,7 +59,9 @@ abstract final class AppColors {
     ink2 = palette.ink2;
     ink3 = palette.ink3;
     blue = palette.blue;
+    link = palette.link;
     green = palette.green;
+    greenFill = palette.greenFill;
     coral = palette.coral;
     amber = palette.amber;
     onGreen = palette.onGreen;
@@ -72,14 +89,7 @@ enum AppThemePreset {
       .firstWhere((p) => p.id == id, orElse: () => AppThemePreset.classicDark);
 }
 
-/// One theme's full token set — field names match `AppColors` 1:1. `--surf`
-/// / `--surf2` / `--surf3` in the prototype map to `navy800`/`navy700`/
-/// `navy600`; `--bg` maps to `navy900`; `--good`/`--warn`/`--alert` map to
-/// `green`/`amber`/`coral`. The prototype's `--info` (its "blue" role) maps
-/// to `blue`, which is what this app actually uses for primary buttons —
-/// the prototype's own `--pri` (green) is a different semantic than what
-/// `mockup.html` implements, and this app follows the mockup for button
-/// colour, not the prototype's `--pri` naming.
+/// One theme's full token set — field names match `AppColors` 1:1.
 class AppPalette {
   const AppPalette({
     required this.navy900,
@@ -92,7 +102,9 @@ class AppPalette {
     required this.ink2,
     required this.ink3,
     required this.blue,
+    required this.link,
     required this.green,
+    required this.greenFill,
     required this.coral,
     required this.amber,
     required this.onGreen,
@@ -102,43 +114,49 @@ class AppPalette {
   final Color navy900, navy800, navy700, navy600;
   final Color line, line2;
   final Color ink, ink2, ink3;
-  final Color blue, green, coral, amber;
+  final Color blue, link, green, greenFill, coral, amber;
   final Color onGreen;
   final Brightness brightness;
 }
 
+/// OLED dark: true black page, near-black cards, soft white text.
 const _classicDark = AppPalette(
-  navy900: Color(0xFF0B1224),
-  navy800: Color(0xFF15213B),
-  navy700: Color(0xFF1B2942),
-  navy600: Color(0xFF243553),
-  line: Color(0x17FFFFFF),
-  line2: Color(0x2BFFFFFF),
-  ink: Color(0xFFEEF3FB),
-  ink2: Color(0xFFA4B3CE),
-  ink3: Color(0xFF6E7F9F),
-  blue: Color(0xFF2F80ED),
-  green: Color(0xFF3ECF7E),
-  coral: Color(0xFFFF5E3A),
-  amber: Color(0xFFFFC53D),
-  onGreen: Color(0xFF0A2419),
+  navy900: Color(0xFF000000),
+  navy800: Color(0xFF121214),
+  navy700: Color(0xFF1C1C20),
+  navy600: Color(0xFF2A2A30),
+  line: Color(0x12FFFFFF),
+  line2: Color(0xFF3C3C44),
+  ink: Color(0xFFF5F5F7),
+  ink2: Color(0xFFA9A9B4),
+  ink3: Color(0xFF8B8B96),
+  blue: Color(0xFF2F6BFF),
+  link: Color(0xFF7FA6FF),
+  green: Color(0xFF5FDB8E),
+  greenFill: Color(0xFF36C26A),
+  coral: Color(0xFFF0524D),
+  amber: Color(0xFFFFC23F),
+  onGreen: Color(0xFF04210F),
   brightness: Brightness.dark,
 );
 
+/// Light: cool grey page, white cards, near-black text.
 const _classicLight = AppPalette(
-  navy900: Color(0xFFF4F6FA),
+  navy900: Color(0xFFF4F5F7),
   navy800: Color(0xFFFFFFFF),
-  navy700: Color(0xFFEDF1F7),
-  navy600: Color(0xFFDFE5EF),
-  line: Color(0x1A101B33),
-  line2: Color(0x33101B33),
-  ink: Color(0xFF101B33),
-  ink2: Color(0xFF4C5B76),
-  ink3: Color(0xFF8593AC),
-  blue: Color(0xFF1E6FD9),
-  green: Color(0xFF12945A),
-  coral: Color(0xFFD93A18),
-  amber: Color(0xFFA9760A),
+  navy700: Color(0xFFECEEF2),
+  navy600: Color(0xFFDFE2E8),
+  line: Color(0x140B1630),
+  line2: Color(0xFFD5D8E0),
+  ink: Color(0xFF0B0B0F),
+  ink2: Color(0xFF4B4F5C),
+  ink3: Color(0xFF626775),
+  blue: Color(0xFF1F5BD8),
+  link: Color(0xFF1F5BD8),
+  green: Color(0xFF12803F),
+  greenFill: Color(0xFF1E9E4F),
+  coral: Color(0xFFD93A35),
+  amber: Color(0xFF9A6200),
   onGreen: Color(0xFFFFFFFF),
   brightness: Brightness.light,
 );
@@ -154,7 +172,9 @@ const _oceanDark = AppPalette(
   ink2: Color(0xFF9DB6D2),
   ink3: Color(0xFF6883A3),
   blue: Color(0xFF4DA3FF),
+  link: Color(0xFF8CC4FF),
   green: Color(0xFF3ECF7E),
+  greenFill: Color(0xFF36C26A),
   coral: Color(0xFFFF7050),
   amber: Color(0xFFFFC53D),
   onGreen: Color(0xFF06231A),
@@ -172,7 +192,9 @@ const _oceanLight = AppPalette(
   ink2: Color(0xFF42607E),
   ink3: Color(0xFF7A93AE),
   blue: Color(0xFF1E6FD9),
+  link: Color(0xFF1E6FD9),
   green: Color(0xFF12945A),
+  greenFill: Color(0xFF1E9E4F),
   coral: Color(0xFFD93A18),
   amber: Color(0xFFA9760A),
   onGreen: Color(0xFFFFFFFF),
