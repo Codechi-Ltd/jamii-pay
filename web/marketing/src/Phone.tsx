@@ -1,0 +1,51 @@
+import { Live } from './live/Live';
+import type { PaidEvent } from './live/stage';
+import { reducedMotion } from './smooth';
+import { useTheme } from './theme';
+
+/** Real app screens, rendered from the JamiiPay designs in dark and light. */
+export type Screen =
+  | 'home' | 'sendmoney' | 'sent' | 'receive' | 'handle' | 'groups' | 'groupchat' | 'groupnew'
+  | 'members' | 'mpesawait' | 'claim' | 'guardians' | 'recoveryalert' | 'hidesavings'
+  | 'allset' | 'firstopen';
+
+export const screenSrc = (screen: Screen, theme: 'dark' | 'light') =>
+  `/screens/${screen}${theme === 'light' ? '-light' : ''}.webp`;
+
+interface ShotProps {
+  screen: Screen;
+  alt: string;
+  eager?: boolean;
+  /** False shows the still picture until it is this phone's turn. */
+  play?: boolean;
+  onPaid?: (event: PaidEvent) => void;
+}
+
+/** A still of the screen for slow networks and reduced motion, with the live screen playing on top. */
+export function Shot({ screen, alt, eager, play, onPaid }: ShotProps) {
+  const { theme } = useTheme();
+  return (
+    <div className="shot">
+      <img
+        src={screenSrc(screen, theme)}
+        alt={alt}
+        width={390}
+        height={844}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        draggable={false}
+      />
+      {!reducedMotion() && <Live screen={screen} theme={theme} play={play} onPaid={onPaid} />}
+    </div>
+  );
+}
+
+export function Phone({ className = '', ...shot }: ShotProps & { className?: string }) {
+  return (
+    <div className={`phone ${className}`}>
+      <div className="phone-glass">
+        <Shot {...shot} />
+      </div>
+    </div>
+  );
+}

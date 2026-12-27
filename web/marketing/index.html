@@ -2,74 +2,113 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>JamiiPay — Pay simple. Live easy.</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>JamiiPay - Pay simple. Live easy.</title>
     <meta
       name="description"
-      content="Hold money in US dollars, send and receive anywhere, and keep the keys yourself. Self-custody built for mobile-money-first markets."
+      content="Hold US dollars, send to a Jamii handle, and top up or cash out with M-Pesa. Share one account with your chama. For Kenya and Kenyans abroad."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:title" content="JamiiPay - Pay simple. Live easy." />
+    <meta
+      property="og:description"
+      content="Hold US dollars. Send to a Jamii handle. Top up and cash out with M-Pesa, from anywhere."
     />
-    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="icon" type="image/png" href="/favicon-64.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" as="image" href="/logo-384.png" />
+    <script>
+      // Resolve the theme before first paint so nothing flashes.
+      (function () {
+        var d = document.documentElement;
+        var t = null;
+        try {
+          t = localStorage.getItem('jp-theme');
+        } catch (e) {}
+        if (t !== 'light' && t !== 'dark') {
+          t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        d.dataset.theme = t;
+      })();
+    </script>
+    <style>
+      /* Preloader: same design as the app's opening screen. Inlined so it shows
+         on a slow network before any CSS or JS file has arrived. */
+      html { background: #000; }
+      html[data-theme='light'] { background: #f5f6f8; }
+      #preloader {
+        --pl-bg: #000; --pl-ink: #f5f5f7; --pl-ink2: #a9a9b4; --pl-track: #1c1c20; --pl-card: rgba(30, 30, 34, 0.85); --pl-line: rgba(255, 255, 255, 0.1);
+        --pl-glow: radial-gradient(60% 45% at 50% 42%, rgba(47, 107, 255, 0.22), rgba(47, 107, 255, 0) 70%);
+        position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+        background: var(--pl-glow), var(--pl-bg); color: var(--pl-ink);
+        font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
+        clip-path: inset(0 0 0 0);
+      }
+      html[data-theme='light'] #preloader {
+        --pl-bg: #f5f6f8; --pl-ink: #0b0b0f; --pl-ink2: #4b4f5c; --pl-track: #e3e6ec; --pl-card: rgba(255, 255, 255, 0.9); --pl-line: #e6e8ee;
+        --pl-glow: radial-gradient(60% 45% at 50% 42%, rgba(47, 107, 255, 0.1), rgba(47, 107, 255, 0) 70%);
+      }
+      .pl-inner { display: grid; justify-items: center; gap: 26px; }
+      .pl-ring { position: relative; width: 168px; height: 168px; }
+      .pl-orbit { position: absolute; inset: 0; animation: pl-spin 1.6s linear infinite; }
+      .pl-orbit circle { fill: none; stroke-width: 4; }
+      .pl-track { stroke: var(--pl-track); }
+      .pl-arc { stroke: url(#pl-grad); stroke-linecap: round; animation: pl-arc 1.6s ease-in-out infinite; }
+      .pl-logo { position: absolute; left: 40px; top: 40px; width: 88px; height: 88px; border-radius: 24px; animation: pl-breathe 2.2s ease-in-out infinite; }
+      .pl-word { font-weight: 800; font-size: 28px; letter-spacing: -0.6px; line-height: 1; }
+      .pl-sub { display: flex; align-items: center; gap: 6px; margin-top: -14px; font-size: 14px; color: var(--pl-ink2); }
+      .pl-dots i { display: inline-block; width: 5px; height: 5px; margin: 0 2px; border-radius: 999px; background: currentColor; animation: pl-dot 1.2s ease-in-out infinite; }
+      .pl-dots i:nth-child(2) { animation-delay: 0.15s; }
+      .pl-dots i:nth-child(3) { animation-delay: 0.3s; }
+      .pl-slow {
+        position: absolute; left: 50%; bottom: max(32px, env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
+        display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 20px; white-space: nowrap;
+        background: var(--pl-card); border: 1px solid var(--pl-line); transition: opacity 0.4s, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .is-slow .pl-slow { opacity: 1; transform: translate(-50%, 0); }
+      .pl-slow b { display: block; font-size: 14px; }
+      .pl-slow small { font-size: 12.5px; color: var(--pl-ink2); }
+      .pl-spin { width: 16px; height: 16px; border-radius: 999px; border: 2px solid currentColor; border-right-color: transparent; animation: pl-spin 0.8s linear infinite; }
+      @keyframes pl-spin { to { transform: rotate(360deg); } }
+      @keyframes pl-arc { 0% { stroke-dasharray: 24 441; stroke-dashoffset: 0; } 50% { stroke-dasharray: 190 275; stroke-dashoffset: -60; } 100% { stroke-dasharray: 24 441; stroke-dashoffset: -441; } }
+      @keyframes pl-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+      @keyframes pl-dot { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+      @media (prefers-reduced-motion: reduce) { .pl-orbit, .pl-arc, .pl-logo, .pl-dots i, .pl-spin { animation: none; } .pl-arc { stroke-dasharray: 160 305; } }
+    </style>
+    <noscript><style>#preloader { display: none; }</style></noscript>
   </head>
   <body>
-    <main>
-      <header class="hero">
-        <div class="mark" aria-hidden="true">J</div>
-        <h1>Pay simple.<br />Live easy.</h1>
-        <p class="lede">
-          Hold your money in US dollars. Send and receive anywhere. Only you hold the keys — JamiiPay
-          never can, even under legal compulsion.
-        </p>
-      </header>
-
-      <section class="grid" aria-label="Who it's for">
-        <article class="card">
-          <div class="eyebrow">Receiving from abroad</div>
-          <p>Crosses a border with ~$60 visible and savings untouchable behind guardian recovery.</p>
-        </article>
-        <article class="card">
-          <div class="eyebrow">Paid in dollars, spends in shillings</div>
-          <p>Hold USD, spend locally, without losing 4% to a conversion spread every time.</p>
-        </article>
-        <article class="card">
-          <div class="eyebrow">No smartphone experience assumed</div>
-          <p>A payment name you can say out loud on a phone call — not an address you copy-paste.</p>
-        </article>
-      </section>
-
-      <section class="fees" aria-label="Fee comparison">
-        <div class="eyebrow">Cheapest way to send $10 to a neighbouring country</div>
-        <table>
-          <tbody>
-            <tr class="highlight"><td>JamiiPay</td><td>$0.04</td></tr>
-            <tr><td>M-Pesa (cross-border)</td><td>$3.10</td></tr>
-            <tr><td>Bank transfer</td><td>$8.50</td></tr>
-            <tr><td>Western Union</td><td>$9.90</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section class="recovery" aria-label="Recovery">
-        <div class="eyebrow">Guardian-based recovery</div>
-        <p class="lede">
-          Two of three guardians vouch, a 48-hour wait begins, and every device on the account is
-          alerted — overriding quiet hours. The real owner can stop it instantly. Nobody at JamiiPay
-          can.
-        </p>
-      </section>
-
-      <footer>
-        <p class="dim">
-          Self-custody smart account per user, funded through M-Pesa, secured by a threshold of
-          guardians instead of a company.
-        </p>
-      </footer>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="preloader" role="status" aria-label="Loading JamiiPay">
+      <div class="pl-inner">
+        <div class="pl-ring">
+          <svg class="pl-orbit" width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">
+            <defs>
+              <linearGradient id="pl-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#39B94A" />
+                <stop offset="0.5" stop-color="#2F6BFF" />
+                <stop offset="1" stop-color="#FF5F3A" />
+              </linearGradient>
+            </defs>
+            <circle class="pl-track" cx="84" cy="84" r="74" />
+            <circle class="pl-arc" cx="84" cy="84" r="74" />
+          </svg>
+          <img class="pl-logo" src="/logo-384.png" alt="" width="88" height="88" />
+        </div>
+        <div class="pl-word">JamiiPay</div>
+        <div class="pl-sub">Getting things ready <span class="pl-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+      </div>
+      <div class="pl-slow" aria-live="polite">
+        <span class="pl-spin" aria-hidden="true"></span>
+        <span><b>Taking longer than usual</b><small>Your network is slow. Still loading.</small></span>
+      </div>
+    </div>
+    <div id="root"></div>
+    <noscript>
+      <p style="padding: 24px; font-family: sans-serif">
+        JamiiPay: hold US dollars, send to a Jamii handle, top up and cash out with M-Pesa. Please turn on
+        JavaScript to see the full site.
+      </p>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
