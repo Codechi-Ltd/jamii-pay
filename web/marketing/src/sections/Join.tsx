@@ -107,22 +107,42 @@ export function Faq() {
   );
 }
 
+const LINKS: [string, [string, string][]][] = [
+  ['Discover', [['What it is', '#what'], ['Why it’s different', '#difference'], ['Who it’s for', '#people']]],
+  ['Pay and get paid', [['Handles', '#handles'], ['Send home', '#abroad'], ['Get paid', '#get-paid']]],
+  ['Your money', [['Shared account', '#shared'], ['More features', '#features'], ['Security', '#security']]],
+  ['Get started', [['Tutorial', '#tutorial'], ['Get the app', '#join'], ['Questions', '#faq']]],
+];
+
 export function Footer() {
   return (
     <footer className="footer">
-      <div className="wrap footer-inner">
-        <a className="brand" href="#top">
-          <img src="/logo-128.png" alt="" width={32} height={32} />
-          <span>JamiiPay</span>
-        </a>
-        <nav aria-label="Footer">
-          <a href="#handles">Handles</a>
-          <a href="#abroad">Send home</a>
-          <a href="#shared">Shared account</a>
-          <a href="#security">Security</a>
-          <a href="#faq">Questions</a>
-        </nav>
-        <p>© 2026 Codechi Ltd</p>
+      <div className="wrap">
+        <p className="footer-note">
+          JamiiPay is in invite-only early access on a test network, so balances aren’t real money yet. Names, amounts and
+          exchange rates on this page are examples. M-Pesa and other product names belong to their owners.
+        </p>
+        <div className="footer-main">
+          <a className="brand" href="#top">
+            <img src="/logo-128.png" alt="" width={22} height={22} />
+            <span>JamiiPay</span>
+          </a>
+          <nav aria-label="Footer">
+            {LINKS.map(([title, links]) => (
+              <div key={title}>
+                <h3>{title}</h3>
+                <ul>
+                  {links.map(([label, href]) => (
+                    <li key={href}>
+                      <a href={href}>{label}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
+        <p className="footer-legal">Copyright © 2026 Codechi Ltd. All rights reserved.</p>
       </div>
     </footer>
   );
