@@ -1,8 +1,9 @@
 import type { Screen } from '../Phone';
-import { FLIGHT_MS, type Stage } from './stage';
+import { dollars, FLIGHT_MS, PAYMENTS } from '../payments';
+import type { Stage } from './stage';
 
 interface Play {
-  /** What the fingertip does. Without one, the screen just plays its own entrance. */
+  /** What the hand does. Without one, the screen just plays its own entrance. */
   run?: (s: Stage) => Promise<void>;
   /** How long to rest on the last frame before starting over. */
   rest: number;
@@ -13,12 +14,6 @@ const START = [
   { id: 'k', i: 'K', name: 'Kevin Otieno', sub: 'Sent · Yesterday', amt: '−$12.50' },
   { id: 'n', i: 'N', name: 'Njeri K.', sub: 'Received · Yesterday', amt: '+$18.00' },
 ];
-const INCOMING = [
-  { name: 'David', place: 'London', amount: 200 },
-  { name: 'Halima', place: 'Dubai', amount: 60 },
-  { name: 'Brian', place: 'Toronto', amount: 35 },
-];
-
 export const PLAYS: Record<Screen, Play> = {
   home: {
     rest: 4200,
@@ -27,18 +22,17 @@ export const PLAYS: Record<Screen, Play> = {
       let pays = START;
       s.set({ bal: balance, pays });
       await s.wait(1100);
-      for (const [n, paid] of INCOMING.entries()) {
-        s.emit({ ...paid, state: 'sent' });
+      for (const [n, paid] of PAYMENTS.entries()) {
+        s.emit(paid);
         await s.wait(FLIGHT_MS);
-        s.emit({ ...paid, state: 'landed' });
         pays = [
-          { id: `in${n}`, i: paid.name[0], name: `${paid.name}, ${paid.place}`, sub: 'Received from abroad · now', amt: `+$${paid.amount.toFixed(2)}`, fresh: true } as (typeof START)[number],
+          { id: `in${n}`, i: paid.name[0], name: `${paid.name}, ${paid.city}`, sub: 'Received from abroad · now', amt: `+${dollars(paid.amount)}`, fresh: true } as (typeof START)[number],
           ...pays,
         ].slice(0, 3);
         s.set({ pays });
-        await s.count('bal', balance, balance + paid.amount);
+        await Promise.all([s.received(paid), s.count('bal', balance, balance + paid.amount)]);
         balance += paid.amount;
-        await s.wait(2600);
+        await s.wait(500);
         if (n === 0) {
           await s.tap('Hide balance', 1300);
           await s.tap('Show balance', 700);
@@ -49,6 +43,7 @@ export const PLAYS: Record<Screen, Play> = {
     },
   },
   sent: { rest: 7500 },
+  sentabroad: { rest: 3_600_000 }, // Starts over when the next payment is sent, not by itself.
   allset: { rest: 7500 },
   sendmoney: {
     rest: 900,

@@ -1,4 +1,9 @@
+import { dollars, type Payment } from '../payments';
 import type { Board } from './Board';
+
+// Phosphor's pointing hand, filled.
+const HAND =
+  '<svg viewBox="0 0 256 256"><path d="M224,104v50.93c0,46.2-36.85,84.55-83,85.06A83.71,83.71,0,0,1,80.6,215.4C58.79,192.33,34.15,136,34.15,136a16,16,0,0,1,6.53-22.23c7.66-4,17.1-.84,21.4,6.62l21,36.44a6.09,6.09,0,0,0,6,3.09l.12,0A8.19,8.19,0,0,0,96,151.74V32a16,16,0,0,1,16.77-16c8.61.4,15.23,7.82,15.23,16.43V104a8,8,0,0,0,8.53,8,8.17,8.17,0,0,0,7.47-8.25V88a16,16,0,0,1,16.77-16c8.61.4,15.23,7.82,15.23,16.43V112a8,8,0,0,0,8.53,8,8.17,8.17,0,0,0,7.47-8.25v-7.28c0-8.61,6.62-16,15.23-16.43A16,16,0,0,1,224,104Z"/></svg>';
 
 /** Thrown to unwind a script when its phone leaves the screen. */
 class Stopped extends Error {}
@@ -6,7 +11,7 @@ class Stopped extends Error {}
 const TAPPABLE = 'button, a, [role="button"], [role="radio"], [role="checkbox"], [role="option"], [role="tab"]';
 
 /**
- * Plays an app screen the way a person would: a soft fingertip moves, taps, types and holds,
+ * Plays an app screen the way a person would: a hand moves, taps, types and holds,
  * and the screen answers with its own animations.
  */
 export class Stage {
@@ -17,10 +22,11 @@ export class Stage {
     readonly board: Board,
     private surface: HTMLElement,
     private signal: AbortSignal,
-    readonly emit: (event: PaidEvent) => void,
+    readonly emit: (payment: Payment) => void,
   ) {
     this.finger = document.createElement('i');
-    this.finger.className = 'finger';
+    this.finger.className = 'hand';
+    this.finger.innerHTML = HAND;
     surface.append(this.finger);
     signal.addEventListener('abort', () => this.finger.remove(), { once: true });
   }
@@ -57,7 +63,7 @@ export class Stage {
     const scale = frame.width / 390 || 1;
     const x = (box.left + box.width / 2 - frame.left) / scale;
     const y = (box.top + box.height / 2 - frame.top) / scale;
-    this.finger.style.transform = `translate(${x - 23}px, ${y - 23}px)`;
+    this.finger.style.transform = `translate(${x}px, ${y}px)`;
     this.finger.classList.add('on');
     await this.wait(520);
     return el;
@@ -125,6 +131,18 @@ export class Stage {
     }
   }
 
+  /** The Dynamic Island opens with the payment that just arrived, then closes again. */
+  async received({ name, city, flag, amount }: Payment, ms = 3000) {
+    const island = this.surface.querySelector('.island');
+    if (!island) return;
+    const text = island.querySelectorAll('b, small');
+    [`${name} sent you`, `From ${city}`, `+${dollars(amount)}`].forEach((line, i) => (text[i].textContent = line));
+    island.querySelector('img')!.src = `/flags/${flag}.svg`;
+    island.classList.add('open');
+    await this.wait(ms);
+    island.classList.remove('open');
+  }
+
   lift() {
     this.finger.classList.remove('on');
   }
@@ -142,17 +160,6 @@ export class Stage {
       await this.wait(40);
     }
   }
-}
-
-/** How long a payment is in the air on the hero globe before the phone shows it. */
-export const FLIGHT_MS = 2000;
-
-export interface PaidEvent {
-  /** 'sent' as it takes off, 'landed' when it reaches Kenya and the phone. */
-  state: 'sent' | 'landed';
-  name: string;
-  place: string;
-  amount: number;
 }
 
 /** Runs a script, then resolves true when it finished and false when it was stopped. */

@@ -40,6 +40,14 @@ class Dark extends Board {
     const run = (this.state && this.state.run) || 0;
     const f = this.state && this.state.f != null ? this.state.f : 20;
     const e = 1 - Math.pow(1 - f / 20, 3);
+    const to = this.props.data || {
+      name: 'James',
+      base: 'jkl4h',
+      check: 'k',
+      amount: 25,
+      gets: '$24.96',
+      left: '$1,215.50',
+    };
     const colors = ['#FF5F3A', '#FFC23F', '#36C26A', '#2F6BFF', '#7FA6FF', '#FFFFFF', '#FF8A3D'];
     const bits = [];
     for (let i = 0; i < 46; i++) {
@@ -56,10 +64,11 @@ class Dark extends Board {
       });
     }
     return {
+      to,
       bits,
       even: run % 2 === 0,
       odd: run % 2 === 1,
-      amount: '$' + (25 * e).toFixed(2),
+      amount: '$' + (to.amount * e).toFixed(2),
       replay: () => {
         this.setState({ run: run + 1 });
         this.count();
@@ -195,10 +204,12 @@ class Dark extends Board {
                 {v.amount}
               </span>
               <span style={{ fontSize: '15px', color: '#A9A9B4' }}>
-                {'to James · '}
+                {'to '}
+                {v.to.name}
+                {' · '}
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: '700', color: '#F5F5F7' }}>
-                  {'jkl4h'}
-                  <span style={{ color: '#5FDB8E' }}>{'k'}</span>
+                  {v.to.base}
+                  <span style={{ color: '#5FDB8E' }}>{v.to.check}</span>
                 </span>
               </span>
             </div>
@@ -223,8 +234,11 @@ class Dark extends Board {
                   fontSize: '14px',
                 }}
               >
-                <span style={{ color: '#8B8B96' }}>{'James receives'}</span>
-                <span style={{ fontWeight: '600' }}>{'$24.96'}</span>
+                <span style={{ color: '#8B8B96' }}>
+                  {v.to.name}
+                  {' receives'}
+                </span>
+                <span style={{ fontWeight: '600' }}>{v.to.gets}</span>
               </div>{' '}
               <div
                 style={{
@@ -252,7 +266,7 @@ class Dark extends Board {
               </div>{' '}
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '13px 0', fontSize: '14px' }}>
                 <span style={{ color: '#8B8B96' }}>{'Your new balance'}</span>
-                <span style={{ fontWeight: '600' }}>{'$1,215.50'}</span>
+                <span style={{ fontWeight: '600' }}>{v.to.left}</span>
               </div>{' '}
             </div>
           </div>
@@ -323,6 +337,14 @@ class Light extends Board {
     const run = (this.state && this.state.run) || 0;
     const f = this.state && this.state.f != null ? this.state.f : 20;
     const e = 1 - Math.pow(1 - f / 20, 3);
+    const to = this.props.data || {
+      name: 'James',
+      base: 'jkl4h',
+      check: 'k',
+      amount: 25,
+      gets: '$24.96',
+      left: '$1,215.50',
+    };
     const colors = ['#FF5F3A', '#C77D00', '#36C26A', '#1F5BD8', '#1F5BD8', '#FFFFFF', '#FF8A3D'];
     const bits = [];
     for (let i = 0; i < 46; i++) {
@@ -339,10 +361,11 @@ class Light extends Board {
       });
     }
     return {
+      to,
       bits,
       even: run % 2 === 0,
       odd: run % 2 === 1,
-      amount: '$' + (25 * e).toFixed(2),
+      amount: '$' + (to.amount * e).toFixed(2),
       replay: () => {
         this.setState({ run: run + 1 });
         this.count();
@@ -478,10 +501,12 @@ class Light extends Board {
                 {v.amount}
               </span>
               <span style={{ fontSize: '15px', color: '#4B4F5C' }}>
-                {'to James · '}
+                {'to '}
+                {v.to.name}
+                {' · '}
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: '700', color: '#0B0B0F' }}>
-                  {'jkl4h'}
-                  <span style={{ color: '#12803F' }}>{'k'}</span>
+                  {v.to.base}
+                  <span style={{ color: '#12803F' }}>{v.to.check}</span>
                 </span>
               </span>
             </div>
@@ -506,8 +531,11 @@ class Light extends Board {
                   fontSize: '14px',
                 }}
               >
-                <span style={{ color: '#626775' }}>{'James receives'}</span>
-                <span style={{ fontWeight: '600' }}>{'$24.96'}</span>
+                <span style={{ color: '#626775' }}>
+                  {v.to.name}
+                  {' receives'}
+                </span>
+                <span style={{ fontWeight: '600' }}>{v.to.gets}</span>
               </div>{' '}
               <div
                 style={{
@@ -535,7 +563,7 @@ class Light extends Board {
               </div>{' '}
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '13px 0', fontSize: '14px' }}>
                 <span style={{ color: '#626775' }}>{'Your new balance'}</span>
-                <span style={{ fontWeight: '600' }}>{'$1,215.50'}</span>
+                <span style={{ fontWeight: '600' }}>{v.to.left}</span>
               </div>{' '}
             </div>
           </div>

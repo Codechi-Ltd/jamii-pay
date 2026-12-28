@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { PlayIcon } from '@phosphor-icons/react';
@@ -7,20 +7,22 @@ import { Globe, type GlobeApi } from '../Globe';
 import { Phone } from '../Phone';
 import { GetApp } from '../ui';
 import { reducedMotion } from '../smooth';
-import type { PaidEvent } from '../live/stage';
-
-const FIRST: PaidEvent = { name: 'David', place: 'London', amount: 200, state: 'landed' };
+import { dollars, PAYMENTS, type Payment } from '../payments';
 
 export function Hero({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
   const still = reducedMotion();
-  // Every payment that lands on the live home screen also arrives as a notification.
-  const [paid, setPaid] = useState<PaidEvent | null>(still ? FIRST : null);
   const globe = useRef<GlobeApi>(null);
-  const onPaid = useCallback((event: PaidEvent) => {
-    if (event.state === 'sent') globe.current?.send(event.place);
-    else setPaid(event);
+  // The back phone is the sender's. What it sends flies over the globe and lands on the front phone.
+  const [sending, setSending] = useState<Payment | null>(null);
+  const onPaid = useCallback((payment: Payment) => {
+    setSending(payment);
+    globe.current?.send(payment);
   }, []);
+  const receipt = useMemo(
+    () => sending && { name: 'Amina', base: 'amina', check: '7', amount: sending.amount, gets: dollars(sending.amount), left: sending.left },
+    [sending],
+  );
 
   useGSAP(
     () => {
@@ -70,7 +72,14 @@ export function Hero({ ready }: { ready: boolean }) {
         <div className="hero-visual">
           <Globe api={globe} ready={ready} />
           <div className="hero-back-wrap">
-            <Phone className="hero-back" screen="sent" alt="JamiiPay confirming that $25.00 was sent" eager play={ready} />
+            <Phone
+              className="hero-back"
+              screen="sentabroad"
+              alt={`${PAYMENTS[0].name}'s phone in ${PAYMENTS[0].city}, confirming that ${dollars(PAYMENTS[0].amount)} was sent to Amina`}
+              eager
+              play={ready && !!sending}
+              data={receipt ?? undefined}
+            />
           </div>
           <div className="hero-front-wrap">
             <Phone
@@ -82,17 +91,6 @@ export function Hero({ ready }: { ready: boolean }) {
               onPaid={onPaid}
             />
           </div>
-          {paid && (
-            <div className="toast" aria-hidden="true" key={paid.name}>
-              <img src="/logo-128.png" alt="" width={36} height={36} />
-              <span>
-                <b>
-                  {paid.name} sent you ${paid.amount.toFixed(2)}
-                </b>
-                <small>From {paid.place}, to amina7</small>
-              </span>
-            </div>
-          )}
         </div>
       </div>
     </section>

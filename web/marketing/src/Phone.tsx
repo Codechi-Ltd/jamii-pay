@@ -1,5 +1,5 @@
 import { Live } from './live/Live';
-import type { PaidEvent } from './live/stage';
+import type { Payment } from './payments';
 import { reducedMotion } from './smooth';
 import { useTheme } from './theme';
 
@@ -7,7 +7,7 @@ import { useTheme } from './theme';
 export type Screen =
   | 'home' | 'sendmoney' | 'sent' | 'receive' | 'handle' | 'groups' | 'groupchat' | 'groupnew'
   | 'members' | 'mpesawait' | 'claim' | 'guardians' | 'recoveryalert' | 'hidesavings'
-  | 'allset' | 'firstopen' | 'receiveamount' | 'activity';
+  | 'allset' | 'firstopen' | 'receiveamount' | 'activity' | 'sentabroad';
 
 export const screenSrc = (screen: Screen, theme: 'dark' | 'light') =>
   `/screens/${screen}${theme === 'light' ? '-light' : ''}.webp`;
@@ -18,11 +18,14 @@ interface ShotProps {
   eager?: boolean;
   /** False shows the still picture until it is this phone's turn. */
   play?: boolean;
-  onPaid?: (event: PaidEvent) => void;
+  /** Called as a payment takes off on this phone. */
+  onPaid?: (payment: Payment) => void;
+  /** What the screen should show. New data plays the screen again. */
+  data?: object;
 }
 
 /** A still of the screen for slow networks and reduced motion, with the live screen playing on top. */
-export function Shot({ screen, alt, eager, play, onPaid }: ShotProps) {
+export function Shot({ screen, alt, eager, play, onPaid, data }: ShotProps) {
   const { theme } = useTheme();
   return (
     <div className="shot">
@@ -35,7 +38,7 @@ export function Shot({ screen, alt, eager, play, onPaid }: ShotProps) {
         decoding="async"
         draggable={false}
       />
-      {!reducedMotion() && <Live screen={screen} theme={theme} play={play} onPaid={onPaid} />}
+      {!reducedMotion() && <Live screen={screen} theme={theme} play={play} onPaid={onPaid} data={data} />}
     </div>
   );
 }

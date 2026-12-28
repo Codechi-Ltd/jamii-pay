@@ -1,11 +1,12 @@
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ComponentClass, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Screen } from '../Phone';
+import type { Payment } from '../payments';
 import { isIn, whenStill } from '../smooth';
 import type { Theme } from '../theme';
 import type { Board, BoardProps } from './Board';
 import { PLAYS } from './scripts';
-import { perform, Stage, type PaidEvent } from './stage';
+import { perform, Stage } from './stage';
 
 type ScreenModule = { default: ComponentClass<BoardProps>; css: string };
 const MODULES = import.meta.glob<ScreenModule>('./screens/*.tsx');
@@ -14,11 +15,24 @@ const MODULES = import.meta.glob<ScreenModule>('./screens/*.tsx');
 const FRAME = `
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 .surface{all:initial;display:block;position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden}
-.finger{position:absolute;left:0;top:0;z-index:99;width:46px;height:46px;border-radius:50%;opacity:0;pointer-events:none;
-background:rgba(140,150,175,.38);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65),0 6px 18px rgba(0,0,0,.28);
-transform:translate(172px,760px);transition:transform .5s cubic-bezier(.3,.9,.3,1),opacity .25s,scale .2s,background .2s}
-.finger.on{opacity:1}
-.finger.down{scale:.78;background:rgba(120,150,255,.6)}`;
+.hand{position:absolute;left:0;top:0;z-index:99;opacity:0;pointer-events:none;transform:translate(195px,790px);transition:transform .55s cubic-bezier(.3,.9,.3,1),opacity .25s}
+.hand.on{opacity:1}
+/* The tip of the finger is the point that touches: 44% across and 7% down the drawing. */
+.hand svg{display:block;width:66px;height:66px;margin:-4.6px 0 0 -29px;overflow:visible;fill:#fff;stroke:#0B0B0F;stroke-width:15px;stroke-linejoin:round;paint-order:stroke;transform-origin:44% 7%;transform:rotate(-14deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));transition:transform .2s cubic-bezier(.3,.9,.3,1)}
+.hand.down svg{transform:rotate(-14deg) scale(.86)}
+.hand::before{content:'';position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(47,107,255,.4);opacity:0;transform:scale(.3);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.3,1)}
+.hand.down::before{opacity:1;transform:none;transition-duration:.12s}
+.island{display:var(--island,block);position:absolute;left:50%;top:9px;z-index:55;translate:-50% 0;box-sizing:border-box;width:108px;height:31px;border-radius:36px;overflow:hidden;background:#050507;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#F5F5F7;font-family:'Plus Jakarta Sans Variable',sans-serif;pointer-events:none;transition:width .5s cubic-bezier(.3,1,.4,1),height .5s cubic-bezier(.3,1,.4,1)}
+.island.open{width:366px;height:74px;transition:width .62s cubic-bezier(.34,1.42,.64,1),height .62s cubic-bezier(.34,1.42,.64,1)}
+.island::after{content:'';position:absolute;right:11px;top:10px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#33407a,#0d1022 60%);transition:opacity .2s}
+.island.open::after{opacity:0}
+.island-in{position:absolute;left:50%;top:0;translate:-50% 0;box-sizing:border-box;width:366px;height:74px;padding:0 20px 0 14px;display:flex;align-items:center;gap:12px;opacity:0;transform:scale(.8);filter:blur(6px);transition:opacity .18s,transform .3s,filter .2s}
+.island.open .island-in{opacity:1;transform:none;filter:none;transition:opacity .35s .14s,transform .55s .1s cubic-bezier(.34,1.4,.64,1),filter .35s .12s}
+.island img{flex:none;width:46px;height:46px;border-radius:50%;object-fit:cover}
+.island span{flex:1;display:flex;flex-direction:column;gap:2px}
+.island b{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.island small{font-size:13.5px;color:#A9A9B4}
+.island b:last-child{font-size:20px;font-weight:800;letter-spacing:-.5px;color:#5FDB8E}`;
 
 /** If a screen ever breaks, the still picture underneath stays and the page carries on. */
 class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
@@ -36,11 +50,12 @@ interface LiveProps {
   theme: Theme;
   /** False keeps the still picture, for phones that are waiting their turn. */
   play?: boolean;
-  onPaid?: (event: PaidEvent) => void;
+  onPaid?: (payment: Payment) => void;
+  data?: object;
 }
 
 /** A real app screen that plays while it is on screen and unmounts when it is not. */
-export function Live({ screen, theme, play = true, onPaid }: LiveProps) {
+export function Live({ screen, theme, play = true, onPaid, data }: LiveProps) {
   const host = useRef<HTMLDivElement>(null);
   const board = useRef<Board>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -106,6 +121,13 @@ export function Live({ screen, theme, play = true, onPaid }: LiveProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [on, root, screen, run]);
 
+  // New data starts the screen from the top, so it animates in like the first time.
+  const last = useRef(data);
+  useEffect(() => {
+    if (last.current !== data) setRun(n => n + 1);
+    last.current = data;
+  }, [data]);
+
   const Body = mod?.default;
   return (
     <div ref={host} className={`live ${on ? 'is-live' : ''}`} aria-hidden="true">
@@ -114,7 +136,17 @@ export function Live({ screen, theme, play = true, onPaid }: LiveProps) {
             <Guard key={run}>
               <style>{FRAME + mod.css}</style>
               <div className="surface" ref={surface} onClick={e => e.stopPropagation()}>
-                <Body ref={board as never} theme={theme} root={root} />
+                <Body ref={board as never} theme={theme} root={root} data={data} />
+                <div className="island">
+                  <div className="island-in">
+                    <img src="/flags/ke.svg" alt="" />
+                    <span>
+                      <b />
+                      <small />
+                    </span>
+                    <b />
+                  </div>
+                </div>
               </div>
             </Guard>,
             root,
