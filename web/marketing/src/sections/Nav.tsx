@@ -19,6 +19,7 @@ const LINKS = [
 export function Nav({ ready }: { ready: boolean }) {
   const { theme, toggle } = useTheme();
   const header = useRef<HTMLElement>(null);
+  const ring = useRef<HTMLSpanElement>(null);
   const links = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
   const [here, setHere] = useState(-1);
@@ -26,18 +27,20 @@ export function Nav({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
 
   useGSAP(() => {
-    const el = header.current!;
-    ScrollTrigger.create({
-      start: 0,
-      end: 260,
-      onUpdate: self => el.style.setProperty('--n', self.progress.toFixed(3)),
-      onRefresh: self => el.style.setProperty('--n', self.progress.toFixed(3)),
-    });
-    ScrollTrigger.create({
-      start: 0,
-      end: 'max',
-      onUpdate: self => el.style.setProperty('--read', `${(self.progress * 360).toFixed(1)}deg`),
-    });
+    // Only touch the page when the value really changed: every write restyles the bar.
+    const write = (el: HTMLElement, name: string) => {
+      let last = '';
+      return (value: string) => {
+        if (value === last) return;
+        last = value;
+        el.style.setProperty(name, value);
+      };
+    };
+    const squeeze = write(header.current!, '--n');
+    const read = write(ring.current!, '--read');
+    const onSqueeze = (self: ScrollTrigger) => squeeze(self.progress.toFixed(2));
+    ScrollTrigger.create({ start: 0, end: 260, onUpdate: onSqueeze, onRefresh: onSqueeze });
+    ScrollTrigger.create({ start: 0, end: 'max', onUpdate: self => read(`${Math.round(self.progress * 120) * 3}deg`) });
   });
 
   // Which section is in the middle of the screen. An observer copes with the pinned tutorial by itself.
@@ -83,7 +86,7 @@ export function Nav({ ready }: { ready: boolean }) {
       <header className={`nav ${ready ? 'is-ready' : ''}`} ref={header}>
         <div className="nav-bar">
           <a className="brand" href="#top" aria-label="JamiiPay, back to top">
-            <span className="brand-mark">
+            <span className="brand-mark" ref={ring}>
               <img src="/logo-128.png" alt="" width={32} height={32} />
             </span>
             <span className="brand-name">JamiiPay</span>

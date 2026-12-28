@@ -95,6 +95,7 @@ const paintPiece = (piece: HTMLElement, t: number, look: RevealLook) => {
   piece.style.opacity = t >= 1 ? '' : (look.baseOpacity + (1 - look.baseOpacity) * fadeIn).toFixed(3);
   piece.style.transform = [lift ? `translateY(${lift.toFixed(2)}px)` : '', motion].filter(Boolean).join(' ');
   piece.style.filter = look.blur && settle < 1 ? `blur(${(look.blur * (1 - settle)).toFixed(2)}px)` : '';
+  piece.style.willChange = t > 0 && t < 1 ? 'opacity, filter' : ''; // JamiiPay: a layer only while it moves
   if (look.highlightColor) {
     const glow = glowAt(t);
     piece.style.color =
@@ -213,8 +214,6 @@ const ScrollReveal: React.FC<ScrollRevealProps> = ({
 
       measure();
       pieces.forEach(piece => {
-        piece.style.willChange =
-          pieces.length > 80 ? '' : effect === 'fade' && !baseOffset ? 'opacity' : 'opacity, transform';
         piece.style.transformOrigin = effect === 'flip' ? '50% 100%' : '';
       });
       if (look.masked) {

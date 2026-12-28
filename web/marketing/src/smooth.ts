@@ -1,3 +1,4 @@
+import { useEffect, useState, type RefObject } from 'react';
 import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -21,6 +22,52 @@ export function startSmoothScroll(): () => void {
     gsap.ticker.remove(raf);
     instance.destroy();
     lenis = null;
+  };
+}
+
+/** Runs heavy work (starting or stopping a phone) now, or as soon as the page stops moving. Returns a cancel. */
+export function whenStill(work: () => void): () => void {
+  if (!ScrollTrigger.isScrolling()) {
+    work();
+    return () => {};
+  }
+  const cancel = () => ScrollTrigger.removeEventListener('scrollEnd', run);
+  const run = () => {
+    queueMicrotask(cancel); // Not right away: GSAP would skip the next listener in line.
+    work();
+  };
+  ScrollTrigger.addEventListener('scrollEnd', run);
+  return cancel;
+}
+
+/** Whether an element is on screen, for loops that should rest when nobody can see them. */
+export function useOnScreen(ref: RefObject<Element>): boolean {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting));
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, [ref]);
+  return on;
+}
+
+/**
+ * ScrollTrigger measures the page once. If anything changes height later (a late image, a font, an
+ * opened question), measure again, or the pinned tutorial would lock before it reaches the top.
+ */
+export function keepMeasured(el: HTMLElement): () => void {
+  let height = el.offsetHeight;
+  let timer = 0;
+  const watch = new ResizeObserver(() => {
+    if (el.offsetHeight === height) return;
+    height = el.offsetHeight;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => ScrollTrigger.refresh(true), 120);
+  });
+  watch.observe(el);
+  return () => {
+    window.clearTimeout(timer);
+    watch.disconnect();
   };
 }
 

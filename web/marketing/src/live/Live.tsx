@@ -1,6 +1,7 @@
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ComponentClass, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Screen } from '../Phone';
+import { whenStill } from '../smooth';
 import type { Theme } from '../theme';
 import type { Board, BoardProps } from './Board';
 import { PLAYS } from './scripts';
@@ -76,7 +77,11 @@ export function Live({ screen, theme, play = true, onPaid }: LiveProps) {
     };
   }, [near, screen]);
 
-  const on = !!(root && mod && seen && play);
+  const [turn, setTurn] = useState(false);
+  // Building or removing a whole app screen mid-scroll would drop frames, so it waits for the page to settle.
+  useEffect(() => whenStill(() => setTurn(seen && play)), [seen, play]);
+
+  const on = !!(root && mod && turn);
 
   useLayoutEffect(() => {
     if (!on) return;

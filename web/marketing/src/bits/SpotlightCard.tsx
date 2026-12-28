@@ -150,6 +150,7 @@ const SpotlightCard = ({
     };
 
     const paint = (s: Settings) => {
+      if (state.presence === 0 && state.flare === 0 && light.style.opacity === '0') return; // JamiiPay: unlit
       const size = s.size * (1 + 0.2 * state.flare);
       const boost = 1 + 0.7 * state.flare;
       const fill = gradient(s, size, state.x, state.y, s.fill);
@@ -222,7 +223,7 @@ const SpotlightCard = ({
     };
 
     const wake = () => {
-      if (raf || !alive) return;
+      if (raf || !alive || !state.visible) return; // JamiiPay: rest while off screen
       last = performance.now();
       raf = requestAnimationFrame(tick);
     };
@@ -262,10 +263,6 @@ const SpotlightCard = ({
       focus = null;
       wake();
     };
-    const onScroll = () => {
-      if (pointer.active || state.presence > 0) wake();
-    };
-
     const observer = new IntersectionObserver(entries => {
       state.visible = entries.some(entry => entry.isIntersecting);
       if (state.visible) wake();
@@ -274,7 +271,6 @@ const SpotlightCard = ({
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onUp);
-    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     document.addEventListener('pointerout', onOut);
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('focusin', onFocusIn);
@@ -288,7 +284,6 @@ const SpotlightCard = ({
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
-      window.removeEventListener('scroll', onScroll, { capture: true });
       document.removeEventListener('pointerout', onOut);
       root.removeEventListener('pointerdown', onDown);
       root.removeEventListener('focusin', onFocusIn);

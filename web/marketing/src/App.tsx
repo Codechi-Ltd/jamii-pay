@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { usePreloader } from './Preloader';
 import { ThemeProvider } from './theme';
-import { reducedMotion, startSmoothScroll } from './smooth';
+import { keepMeasured, reducedMotion, startSmoothScroll } from './smooth';
 import { Nav } from './sections/Nav';
 import { Hero } from './sections/Hero';
 import { Abroad, Handles, Statement, What } from './sections/Story';
@@ -20,6 +20,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
 
   useEffect(startSmoothScroll, []);
+  useEffect(() => keepMeasured(main.current!), []);
   usePreloader(useCallback(() => setReady(true), []));
 
   useGSAP(
@@ -42,7 +43,7 @@ export default function App() {
         start: 'top 88%',
         once: true,
         onEnter: batch =>
-          gsap.to(batch, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: 0.09 }),
+          gsap.to(batch, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: 0.09, clearProps: 'transform,opacity,visibility' }),
       });
 
       gsap.utils.toArray<HTMLElement>('[data-parallax] img').forEach(img => {

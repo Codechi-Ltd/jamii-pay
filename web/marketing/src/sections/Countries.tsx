@@ -1,42 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
-import { gsap } from 'gsap';
-import ScrollVelocity from '../bits/ScrollVelocity';
-import { reducedMotion } from '../smooth';
+import { reducedMotion, useOnScreen } from '../smooth';
+import { WorldMap } from '../WorldMap';
 
+/** Each country is paired with someone in Kenya. `out` routes are sent from Kenya. */
 const ROUTES = [
-  { flag: 'gb', country: 'United Kingdom', city: 'London', who: 'David', amount: '$200.00' },
-  { flag: 'ae', country: 'UAE', city: 'Dubai', who: 'Halima', amount: '$60.00' },
-  { flag: 'ca', country: 'Canada', city: 'Toronto', who: 'Brian', amount: '$35.00' },
-  { flag: 'qa', country: 'Qatar', city: 'Doha', who: 'Joseph', amount: '$120.00' },
-  { flag: 'us', country: 'United States', city: 'Houston', who: 'Grace', amount: '$150.00' },
-  { flag: 'de', country: 'Germany', city: 'Berlin', who: 'Otieno', amount: '$80.00' },
-  { flag: 'au', country: 'Australia', city: 'Perth', who: 'Njeri', amount: '$95.00' },
-  { flag: 'za', country: 'South Africa', city: 'Cape Town', who: 'Moses', amount: '$42.00' },
+  { flag: 'gb', country: 'United Kingdom', city: 'London', who: 'David', amount: '$200.00', handle: 'amina7', town: 'Nairobi', out: false },
+  { flag: 'ae', country: 'UAE', city: 'Dubai', who: 'Halima', amount: '$60.00', handle: 'fatumah', town: 'Mombasa', out: false },
+  { flag: 'ca', country: 'Canada', city: 'Toronto', who: 'Brian', amount: '$35.00', handle: 'chebeth', town: 'Eldoret', out: true },
+  { flag: 'qa', country: 'Qatar', city: 'Doha', who: 'Joseph', amount: '$120.00', handle: 'barasat', town: 'Kakamega', out: false },
+  { flag: 'us', country: 'United States', city: 'Houston', who: 'Grace', amount: '$150.00', handle: 'otienok', town: 'Kisumu', out: false },
+  { flag: 'de', country: 'Germany', city: 'Berlin', who: 'Otieno', amount: '$80.00', handle: 'kamaur', town: 'Nakuru', out: true },
+  { flag: 'au', country: 'Australia', city: 'Perth', who: 'Njeri', amount: '$95.00', handle: 'wanjiru9', town: 'Nyeri', out: false },
+  { flag: 'za', country: 'South Africa', city: 'Cape Town', who: 'Moses', amount: '$42.00', handle: 'mwendea', town: 'Machakos', out: true },
 ];
 
 const Flag = ({ code, size }: { code: string; size?: number }) => (
   <img className="flag" src={`/flags/${code}.svg`} alt="" width={size} height={size} draggable={false} />
 );
 
-/** Countries drift past, and whichever is in the middle sends its money home below. */
+/** Countries drift past, and whichever is in the middle trades money with Kenya below. */
 export function Countries() {
   const root = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(0);
   const still = reducedMotion();
+  const seen = useOnScreen(root);
 
   useEffect(() => {
-    const el = root.current!;
-    if (still) return;
-    let seen = false;
+    if (still || !seen) return;
     let lit: Element | null = null;
-    let last = 0;
-    const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
-    io.observe(el);
-    const look = (time: number) => {
-      if (!seen || time - last < 0.12) return;
-      last = time;
+    const look = () => {
       const middle = window.innerWidth / 2;
-      for (const item of el.querySelectorAll<HTMLElement>('.country')) {
+      for (const item of root.current!.querySelectorAll<HTMLElement>('.country')) {
         const box = item.getBoundingClientRect();
         if (box.left > middle || box.right < middle) continue;
         if (item === lit) return;
@@ -47,12 +41,12 @@ export function Countries() {
         return;
       }
     };
-    gsap.ticker.add(look);
+    const timer = window.setInterval(look, 180);
     return () => {
-      io.disconnect();
-      gsap.ticker.remove(look);
+      window.clearInterval(timer);
+      lit?.classList.remove('is-now');
     };
-  }, [still]);
+  }, [still, seen]);
 
   const route = ROUTES[now];
   return (
@@ -60,41 +54,44 @@ export function Countries() {
       {still ? (
         <p className="countries-still">{ROUTES.map(r => r.country).join(', ')}</p>
       ) : (
-        <ScrollVelocity
-          texts={[
-            ROUTES.map((r, i) => (
-              <span className="country" data-i={i} key={r.flag}>
+        // One CSS animation, so the graphics chip moves it and scrolling never waits for it.
+        <div className="marquee">
+          <div className={`countries-row ${seen ? 'is-moving' : ''}`}>
+            {[...ROUTES, ...ROUTES].map((r, i) => (
+              <span className="country" data-i={i % ROUTES.length} key={i}>
                 <Flag code={r.flag} />
                 {r.country}
               </span>
-            )),
-          ]}
-          velocity={-120}
-          numCopies={3}
-          scrollerClassName="scroller countries-row"
-        />
+            ))}
+          </div>
+        </div>
       )}
       <div className="wrap route">
         <span className="route-end" key={`from-${now}`}>
           <Flag code={route.flag} size={52} />
           <span>
             <b>{route.city}</b>
-            <small>{route.who} sends</small>
+            <small>
+              {route.who} {route.out ? 'receives' : 'sends'}
+            </small>
           </span>
         </span>
-        <span className="route-line">
+        <span className={`route-line ${route.out ? 'is-out' : ''}`}>
           <i key={now} className="route-money">
             {route.amount}
           </i>
         </span>
-        <span className="route-end route-home">
+        <span className="route-end route-home" key={`home-${now}`}>
           <span>
-            <b>Kenya</b>
-            <small>amina7 receives</small>
+            <b>{route.town}</b>
+            <small>
+              {route.handle} {route.out ? 'sends' : 'receives'}
+            </small>
           </span>
           <Flag code="ke" size={52} />
         </span>
       </div>
+      <WorldMap now={now} code={route.flag} city={route.city} town={route.town} amount={route.amount} out={route.out} />
     </div>
   );
 }

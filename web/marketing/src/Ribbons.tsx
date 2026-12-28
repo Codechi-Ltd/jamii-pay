@@ -4,7 +4,7 @@ import { reducedMotion } from './smooth';
 const COLORS = ['#FF5F3A', '#FFC23F', '#36C26A', '#2F6BFF', '#7FA6FF', '#FFFFFF', '#FF8A3D'];
 
 /** The app's own celebration: ribbons fall each time this comes into view. */
-export function Ribbons({ count = 64 }: { count?: number }) {
+export function Ribbons({ count = 40 }: { count?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const [run, setRun] = useState(0);
 
@@ -14,6 +14,13 @@ export function Ribbons({ count = 64 }: { count?: number }) {
     io.observe(ref.current!);
     return () => io.disconnect();
   }, []);
+
+  // Once they have all landed, take them away so they cost nothing.
+  useEffect(() => {
+    if (!run) return;
+    const timer = window.setTimeout(() => setRun(0), 5200);
+    return () => window.clearTimeout(timer);
+  }, [run]);
 
   return (
     <div className="ribbons" ref={ref} aria-hidden="true">

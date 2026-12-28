@@ -103,6 +103,7 @@ export function More() {
               width={1800}
               height={1200}
               loading="lazy"
+              decoding="async"
             />
             <div className="tile-over">
               <h3>Get paid at work</h3>

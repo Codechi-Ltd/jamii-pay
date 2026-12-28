@@ -1,5 +1,4 @@
 import { PlusIcon } from '@phosphor-icons/react';
-import ShinyText from '../bits/ShinyText';
 import { Phone } from '../Phone';
 import { GET_APP_URL } from '../links';
 import { Ribbons } from '../Ribbons';
@@ -20,7 +19,7 @@ export function Join() {
           <Ribbons />
           <div className="join-copy">
             <p className="eyebrow" data-reveal>
-              <ShinyText text="Early access" speed={3.5} color="#c9ccd6" shineColor="#ffffff" />
+              Early access
             </p>
             <h2 className="h2" data-reveal>
               Get JamiiPay.

@@ -1,10 +1,11 @@
+import { useRef } from 'react';
 import { CreditCardIcon, DeviceMobileIcon, GlobeHemisphereEastIcon } from '@phosphor-icons/react';
 import RotatingText from '../bits/RotatingText';
 import ScrollReveal from '../bits/ScrollReveal';
 import { Phone } from '../Phone';
 import { Point } from '../ui';
 import { Countries } from './Countries';
-import { reducedMotion } from '../smooth';
+import { reducedMotion, useOnScreen } from '../smooth';
 
 export function Statement() {
   return (
@@ -60,6 +61,8 @@ export function What() {
 const HANDLES = ['amina7', 'wanjirud', 'otieno31x', 'briank2', 'fatuma88m'];
 
 export function Handles() {
+  const line = useRef<HTMLDivElement>(null);
+  const seen = useOnScreen(line);
   return (
     <section className="handles" id="handles">
       <div className="wrap handles-grid">
@@ -67,13 +70,14 @@ export function Handles() {
           <h2 className="h2" data-reveal>
             Your name is your account number.
           </h2>
-          <div className="handle-line" data-reveal>
+          <div className="handle-line" data-reveal ref={line}>
             <span className="handle-pay">Pay</span>
             {reducedMotion() ? (
               <span className="handle-name">{HANDLES[0]}</span>
             ) : (
               <RotatingText
                 texts={HANDLES}
+                auto={seen}
                 mainClassName="handle-name"
                 rotationInterval={2400}
                 staggerDuration={0.022}
