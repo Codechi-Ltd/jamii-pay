@@ -73,11 +73,30 @@ export const PLAYS: Record<Screen, Play> = {
   receive: {
     rest: 1800,
     async run(s) {
-      await s.wait(1300);
-      await s.tap('$20', 1500);
+      await s.wait(1700);
       await s.tap('M-Pesa', 1900);
       await s.tap('JamiiPay', 1000);
       await s.tap('amina7', 2300);
+    },
+  },
+  receiveamount: {
+    rest: 2600,
+    async run(s) {
+      await s.wait(1200);
+      await s.tap('$5', 1100);
+      await s.tap('$10', 900);
+      s.lift();
+      await s.wait(3200);
+    },
+  },
+  activity: {
+    rest: 1600,
+    async run(s) {
+      await s.wait(1700);
+      await s.tap('[aria-label^="M-Pesa payment"]', 300);
+      s.lift();
+      await s.wait(4800);
+      s.set({ open: null });
     },
   },
   mpesawait: { rest: 15500 },

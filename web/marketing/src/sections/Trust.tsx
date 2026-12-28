@@ -1,6 +1,9 @@
-import { CheckIcon, XIcon } from '@phosphor-icons/react';
+import {
+  ArrowsClockwiseIcon, CheckIcon, FingerprintIcon, PiggyBankIcon, QrCodeIcon, XIcon,
+} from '@phosphor-icons/react';
 import CountUp from '../bits/CountUp';
 import { Phone } from '../Phone';
+import { Point } from '../ui';
 
 const DIFFERENCE: [string, string, string][] = [
   ['Who controls it', 'A company does', 'Only you do'],
@@ -74,17 +77,31 @@ export function Security() {
               <dt>
                 <CountUp to={48} duration={1.6} /> hours
               </dt>
-              <dd>of waiting, while every device you own gets an alert, even in quiet hours.</dd>
+              <dd>of waiting before the wallet moves to a new phone, so there is time to stop a thief.</dd>
             </div>
             <div data-reveal>
               <dt>
                 <CountUp to={1} duration={0.8} /> tap
               </dt>
-              <dd>from the real owner cancels it on the spot.</dd>
+              <dd>in the app from the real owner cancels it. iPhones also get an alert when a recovery starts.</dd>
             </div>
           </dl>
         </div>
       </div>
+      <ul className="wrap points points-4">
+        <Point icon={<FingerprintIcon size={22} />} title="Open it with a touch">
+          Use your fingerprint or your face. Or stick with your PIN.
+        </Point>
+        <Point icon={<PiggyBankIcon size={22} />} title="Savings stay locked">
+          Moving money in or out asks for your PIN again, even when the app is open.
+        </Point>
+        <Point icon={<QrCodeIcon size={22} />} title="A backup only you can use">
+          Save your wallet key as an image. Without your PINs, it opens nothing.
+        </Point>
+        <Point icon={<ArrowsClockwiseIcon size={22} />} title="Change your key">
+          Worried someone saw your backup? Make a new key and the old backups stop working.
+        </Point>
+      </ul>
     </section>
   );
 }

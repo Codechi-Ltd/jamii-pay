@@ -7,7 +7,7 @@ import { useTheme } from './theme';
 export type Screen =
   | 'home' | 'sendmoney' | 'sent' | 'receive' | 'handle' | 'groups' | 'groupchat' | 'groupnew'
   | 'members' | 'mpesawait' | 'claim' | 'guardians' | 'recoveryalert' | 'hidesavings'
-  | 'allset' | 'firstopen';
+  | 'allset' | 'firstopen' | 'receiveamount' | 'activity';
 
 export const screenSrc = (screen: Screen, theme: 'dark' | 'light') =>
   `/screens/${screen}${theme === 'light' ? '-light' : ''}.webp`;

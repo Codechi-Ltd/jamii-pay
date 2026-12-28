@@ -9,6 +9,7 @@ import { Nav } from './sections/Nav';
 import { Hero } from './sections/Hero';
 import { Abroad, Handles, Statement, What } from './sections/Story';
 import { More, Shared } from './sections/Features';
+import { GetPaid } from './sections/GetPaid';
 import { Tutorial } from './sections/Tutorial';
 import { Difference, People, Security } from './sections/Trust';
 import { Faq, Footer, Join } from './sections/Join';
@@ -42,8 +43,13 @@ export default function App() {
       ScrollTrigger.batch(items, {
         start: 'top 88%',
         once: true,
-        onEnter: batch =>
-          gsap.to(batch, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: 0.09, clearProps: 'transform,opacity,visibility' }),
+        onEnter: batch => {
+          // After a jump down the page, whatever was skipped just appears, so it can't hold up what is on screen.
+          const clearProps = 'transform,opacity,visibility';
+          const here = batch.filter(el => el.getBoundingClientRect().bottom > 0);
+          gsap.set(batch.filter(el => !here.includes(el)), { clearProps });
+          gsap.to(here, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: 0.09, clearProps });
+        },
       });
 
       gsap.utils.toArray<HTMLElement>('[data-parallax] img').forEach(img => {
@@ -75,6 +81,7 @@ export default function App() {
         <What />
         <Handles />
         <Abroad />
+        <GetPaid />
         <Shared />
         <More />
         <Tutorial />

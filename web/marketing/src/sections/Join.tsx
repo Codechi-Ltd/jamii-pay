@@ -63,7 +63,7 @@ const FAQ = [
   ],
   [
     'What if I lose my phone?',
-    'Two of your three guardians vouch for you, then a 48-hour wait starts and all your devices are alerted. If it wasn’t you, stop it with one tap.',
+    'Two of your three guardians vouch for you, then a 48-hour wait starts. If it wasn’t you, open the app and stop it with one tap. iPhones also get an alert when a recovery starts. Android alerts aren’t ready yet.',
   ],
   [
     'How do I add or take out money?',
