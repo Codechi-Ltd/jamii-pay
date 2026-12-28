@@ -1,20 +1,26 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { PlayIcon } from '@phosphor-icons/react';
 import SplitText from '../bits/SplitText';
+import { Globe, type GlobeApi } from '../Globe';
 import { Phone } from '../Phone';
 import { GetApp } from '../ui';
 import { reducedMotion } from '../smooth';
 import type { PaidEvent } from '../live/stage';
 
-const FIRST: PaidEvent = { name: 'David', place: 'London', amount: 200 };
+const FIRST: PaidEvent = { name: 'David', place: 'London', amount: 200, state: 'landed' };
 
 export function Hero({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
   const still = reducedMotion();
   // Every payment that lands on the live home screen also arrives as a notification.
   const [paid, setPaid] = useState<PaidEvent | null>(still ? FIRST : null);
+  const globe = useRef<GlobeApi>(null);
+  const onPaid = useCallback((event: PaidEvent) => {
+    if (event.state === 'sent') globe.current?.send(event.place);
+    else setPaid(event);
+  }, []);
 
   useGSAP(
     () => {
@@ -29,6 +35,7 @@ export function Hero({ ready }: { ready: boolean }) {
       const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true };
       gsap.to('.hero-front-wrap', { y: -50, ease: 'none', scrollTrigger: st });
       gsap.to('.hero-back-wrap', { y: 70, x: 30, ease: 'none', scrollTrigger: { ...st } });
+      if (globe.current) gsap.to(globe.current, { turn: -26, ease: 'none', scrollTrigger: { ...st } });
     },
     { scope: root, dependencies: [ready] },
   );
@@ -61,6 +68,7 @@ export function Hero({ ready }: { ready: boolean }) {
           </div>
         </div>
         <div className="hero-visual">
+          <Globe api={globe} ready={ready} />
           <div className="hero-back-wrap">
             <Phone className="hero-back" screen="sent" alt="JamiiPay confirming that $25.00 was sent" eager play={ready} />
           </div>
@@ -71,7 +79,7 @@ export function Hero({ ready }: { ready: boolean }) {
               alt="JamiiPay home screen with a balance of $1,240.50 and recent payments, one of them from London"
               eager
               play={ready}
-              onPaid={setPaid}
+              onPaid={onPaid}
             />
           </div>
           {paid && (

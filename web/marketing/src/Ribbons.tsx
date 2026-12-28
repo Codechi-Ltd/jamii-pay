@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { reducedMotion } from './smooth';
+import { isIn, reducedMotion } from './smooth';
 
 const COLORS = ['#FF5F3A', '#FFC23F', '#36C26A', '#2F6BFF', '#7FA6FF', '#FFFFFF', '#FF8A3D'];
 
@@ -10,7 +10,7 @@ export function Ribbons({ count = 40 }: { count?: number }) {
 
   useEffect(() => {
     if (reducedMotion()) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setRun(n => n + 1), { threshold: 0.45 });
+    const io = new IntersectionObserver(entries => isIn(entries) && setRun(n => n + 1), { threshold: 0.45 });
     io.observe(ref.current!);
     return () => io.disconnect();
   }, []);

@@ -144,7 +144,12 @@ export class Stage {
   }
 }
 
+/** How long a payment is in the air on the hero globe before the phone shows it. */
+export const FLIGHT_MS = 2000;
+
 export interface PaidEvent {
+  /** 'sent' as it takes off, 'landed' when it reaches Kenya and the phone. */
+  state: 'sent' | 'landed';
   name: string;
   place: string;
   amount: number;

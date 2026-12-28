@@ -1,5 +1,5 @@
 import type { Screen } from '../Phone';
-import type { Stage } from './stage';
+import { FLIGHT_MS, type Stage } from './stage';
 
 interface Play {
   /** What the fingertip does. Without one, the screen just plays its own entrance. */
@@ -28,7 +28,9 @@ export const PLAYS: Record<Screen, Play> = {
       s.set({ bal: balance, pays });
       await s.wait(1100);
       for (const [n, paid] of INCOMING.entries()) {
-        s.emit(paid);
+        s.emit({ ...paid, state: 'sent' });
+        await s.wait(FLIGHT_MS);
+        s.emit({ ...paid, state: 'landed' });
         pays = [
           { id: `in${n}`, i: paid.name[0], name: `${paid.name}, ${paid.place}`, sub: 'Received from abroad · now', amt: `+$${paid.amount.toFixed(2)}`, fresh: true } as (typeof START)[number],
           ...pays,
@@ -42,7 +44,7 @@ export const PLAYS: Record<Screen, Play> = {
           await s.tap('Show balance', 700);
           s.lift();
         }
-        await s.wait(1300);
+        await s.wait(500);
       }
     },
   },

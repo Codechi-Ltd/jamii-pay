@@ -40,11 +40,14 @@ export function whenStill(work: () => void): () => void {
   return cancel;
 }
 
+/** The latest state in a batch: the browser can report 'left' and 'came back' together. */
+export const isIn = (entries: IntersectionObserverEntry[]) => entries[entries.length - 1].isIntersecting;
+
 /** Whether an element is on screen, for loops that should rest when nobody can see them. */
 export function useOnScreen(ref: RefObject<Element>): boolean {
   const [on, setOn] = useState(false);
   useEffect(() => {
-    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting));
+    const io = new IntersectionObserver(entries => setOn(isIn(entries)));
     io.observe(ref.current!);
     return () => io.disconnect();
   }, [ref]);

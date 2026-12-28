@@ -1,7 +1,7 @@
 import { Component, useEffect, useLayoutEffect, useRef, useState, type ComponentClass, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Screen } from '../Phone';
-import { whenStill } from '../smooth';
+import { isIn, whenStill } from '../smooth';
 import type { Theme } from '../theme';
 import type { Board, BoardProps } from './Board';
 import { PLAYS } from './scripts';
@@ -56,8 +56,8 @@ export function Live({ screen, theme, play = true, onPaid }: LiveProps) {
     const el = host.current!;
     el.inert = true; // It plays by itself, so keep it out of the tab order.
     setRoot(el.shadowRoot ?? el.attachShadow({ mode: 'open' }));
-    const nearby = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '60% 0px' });
-    const visible = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.25 });
+    const nearby = new IntersectionObserver(entries => isIn(entries) && setNear(true), { rootMargin: '60% 0px' });
+    const visible = new IntersectionObserver(entries => setSeen(isIn(entries)), { threshold: 0.25 });
     nearby.observe(el);
     visible.observe(el);
     return () => {

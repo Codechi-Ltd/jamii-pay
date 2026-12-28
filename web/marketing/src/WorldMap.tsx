@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { reducedMotion } from './smooth';
+import { isIn, reducedMotion } from './smooth';
 
 /** Positions on public/img/world.svg, a Natural Earth projection drawn at 1200 x 590. */
 const W = 1200;
@@ -125,9 +125,9 @@ export function WorldMap({ now, code, city, town, amount, out }: WorldMapProps) 
 
     const size = new ResizeObserver(fit);
     size.observe(el);
-    const seen = new IntersectionObserver(([e]) => {
+    const seen = new IntersectionObserver(entries => {
       cancelAnimationFrame(raf);
-      if (e.isIntersecting) raf = requestAnimationFrame(draw);
+      if (isIn(entries)) raf = requestAnimationFrame(draw);
     });
     seen.observe(el);
     return () => {
