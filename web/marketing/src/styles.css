@@ -151,6 +151,9 @@ section { position: relative; }
   position: relative; width: 300px; padding: 9px; border-radius: 48px; background: var(--bezel);
   box-shadow: inset 0 0 0 1.5px var(--bezel-line), inset 0 0 0 4px #000, var(--phone-shadow);
 }
+/* Same phone, scaled down for tiles */
+.phone-sm { width: 100%; max-width: 276px; padding: 7px; border-radius: 40px; }
+.phone-sm .phone-glass { border-radius: 33px; }
 .phone-glass { position: relative; overflow: hidden; border-radius: 39px; aspect-ratio: 390 / 844; background: var(--surf); }
 .shot { position: relative; width: 100%; height: 100%; }
 .shot img { width: 100%; height: 100%; object-fit: cover; }
@@ -255,6 +258,7 @@ section { position: relative; }
 .tile h3 { font-size: 21px; }
 .t-shop { grid-area: shop; justify-content: flex-end; }
 .t-claim { grid-area: claim; }
+.t-claim .phone { max-width: 224px; margin: 26px auto 0; }
 .t-topup { grid-area: top; }
 .t-cash { grid-area: cash; }
 .t-hide { grid-area: hide; }
@@ -263,12 +267,13 @@ section { position: relative; }
 .tile-over { color: #fff; max-width: 24em; }
 .tile-over h3 { font-size: clamp(24px, 2.4vw, 32px); }
 .tile-over p { color: rgba(255, 255, 255, 0.84); }
-.tile-shot { overflow: hidden; border-radius: 26px 26px 0 0; box-shadow: 0 0 0 1px var(--line); }
-.t-claim .tile-shot { margin: 26px 0 -28px; flex: 1; max-height: 300px; }
-.tile.t-hide.spotlight-card { flex-direction: row; justify-content: space-between; align-items: center; gap: 40px; padding: 0 clamp(28px, 6vw, 88px); min-height: 340px; }
+.tile.t-hide.spotlight-card { flex-direction: row; justify-content: space-between; align-items: center; gap: 40px; padding: 52px clamp(28px, 8vw, 128px) 52px clamp(28px, 6vw, 88px); }
+.t-hide .phone { flex: none; width: 276px; }
+.ways { display: grid; gap: 14px; margin-top: 32px; font-weight: 600; }
+.ways li { display: flex; align-items: center; gap: 14px; }
+.ways svg { flex: none; color: var(--link); }
 .t-hide > div:first-child { max-width: 25em; }
 .t-hide h3 { font-size: clamp(26px, 3vw, 40px); letter-spacing: -0.03em; line-height: 1.12; }
-.t-hide .tile-shot { flex: none; align-self: flex-end; width: min(330px, 42%); height: 290px; }
 
 /* Tutorial */
 .tutorial { background: var(--surf); }
@@ -407,8 +412,8 @@ section { position: relative; }
   .shared-visual { height: 560px; }
   .bento { grid-template-columns: 1fr; grid-template-areas: 'shop' 'claim' 'top' 'cash' 'hide'; grid-auto-rows: auto; }
   .t-topup, .t-cash { min-height: 200px; }
-  .tile.t-hide.spotlight-card { flex-direction: column; align-items: stretch; padding: 28px 28px 0; }
-  .t-hide .tile-shot { width: 100%; align-self: auto; }
+  .tile.t-hide.spotlight-card { flex-direction: column; align-items: stretch; padding: 28px; }
+  .t-hide .phone, .t-claim .phone { width: 100%; max-width: 270px; margin-inline: auto; }
   .diff-row { grid-template-columns: 1fr 1fr; }
   .diff-row > span:not(.sr-only) { padding: 12px 18px 18px; align-items: flex-start; font-size: 16px; }
   .diff-row .diff-topic { grid-column: 1 / -1; padding: 18px 18px 0; font-size: 14px; }

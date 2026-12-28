@@ -9,7 +9,9 @@ import { perform, Stage, type PaidEvent } from './stage';
 type ScreenModule = { default: ComponentClass<BoardProps>; css: string };
 const MODULES = import.meta.glob<ScreenModule>('./screens/*.tsx');
 
+// Phones never show a desktop scrollbar.
 const FRAME = `
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 .surface{all:initial;display:block;position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden}
 .finger{position:absolute;left:0;top:0;z-index:99;width:46px;height:46px;border-radius:50%;opacity:0;pointer-events:none;
 background:rgba(140,150,175,.38);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65),0 6px 18px rgba(0,0,0,.28);

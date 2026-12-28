@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
-  ChatsCircleIcon, CoinsIcon, DeviceMobileIcon, HandCoinsIcon, MegaphoneIcon, ScalesIcon,
+  ChatsCircleIcon, CoinsIcon, DeviceMobileIcon, HandCoinsIcon, HandTapIcon, MagnifyingGlassIcon, MegaphoneIcon, ScalesIcon,
+  TimerIcon,
 } from '@phosphor-icons/react';
 import CardSwap, { Card } from '../bits/CardSwap';
 import SpotlightCard from '../bits/SpotlightCard';
-import { Shot, type Screen } from '../Phone';
+import { Phone, Shot, type Screen } from '../Phone';
 import { useTheme } from '../theme';
 import { Point } from '../ui';
 import { reducedMotion } from '../smooth';
@@ -112,9 +113,7 @@ export function More() {
           <SpotlightCard {...spot} className="tile t-claim" data-reveal>
             <h3>Pay people without the app</h3>
             <p>Send a link. They claim it to M-Pesa. Not claimed in 72 hours? It comes back to you.</p>
-            <div className="tile-shot">
-              <Shot screen="claim" alt="The claim page: You’ve got $25.00, with a Claim now button" />
-            </div>
+            <Phone className="phone-sm" screen="claim" alt="The claim page: You’ve got $25.00, with a Claim now button" />
           </SpotlightCard>
 
           <SpotlightCard {...spot} className="tile t-topup" data-reveal>
@@ -133,10 +132,19 @@ export function More() {
             <div>
               <h3>Savings that disappear</h3>
               <p>Hide your savings from the home screen. Only your secret gesture brings them back.</p>
+              <ul className="ways">
+                <li>
+                  <HandTapIcon size={22} /> Tap your balance a few times
+                </li>
+                <li>
+                  <TimerIcon size={22} /> Press and hold it
+                </li>
+                <li>
+                  <MagnifyingGlassIcon size={22} /> Search a secret phrase
+                </li>
+              </ul>
             </div>
-            <div className="tile-shot">
-              <Shot screen="hidesavings" alt="Choosing the secret gesture that reveals hidden savings" />
-            </div>
+            <Phone className="phone-sm" screen="hidesavings" alt="Choosing the secret gesture that reveals hidden savings" />
           </SpotlightCard>
         </div>
       </div>
