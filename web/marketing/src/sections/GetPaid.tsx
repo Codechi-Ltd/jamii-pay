@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Phone, type Screen } from '../Phone';
 
-const WAYS: { screen: Screen; title: string; body: ReactNode; alt: string }[] = [
+const WAYS: { screen: Screen; title: string; body: ReactNode; alt: string; galaxy?: boolean }[] = [
   {
     screen: 'receiveamount',
     title: 'Ask for the exact amount',
@@ -10,6 +10,7 @@ const WAYS: { screen: Screen; title: string; body: ReactNode; alt: string }[] = 
   },
   {
     screen: 'mpesawait',
+    galaxy: true,
     title: 'They don’t need the app',
     body: (
       <>
@@ -39,7 +40,7 @@ export function GetPaid() {
             <li key={way.screen} data-reveal>
               <h3>{way.title}</h3>
               <p>{way.body}</p>
-              <Phone screen={way.screen} alt={way.alt} />
+              <Phone className={way.galaxy ? 'galaxy' : ''} screen={way.screen} alt={way.alt} />
             </li>
           ))}
         </ol>

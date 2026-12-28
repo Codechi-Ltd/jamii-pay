@@ -73,7 +73,7 @@ export function Hero({ ready }: { ready: boolean }) {
           <Globe api={globe} ready={ready} />
           <div className="hero-back-wrap">
             <Phone
-              className="hero-back"
+              className="hero-back galaxy"
               screen="sentabroad"
               alt={`${PAYMENTS[0].name}'s phone in ${PAYMENTS[0].city}, confirming that ${dollars(PAYMENTS[0].amount)} was sent to Amina`}
               eager

@@ -94,7 +94,7 @@ export function Handles() {
         </div>
         <div className="handles-phones">
           <Phone screen="handle" alt="Choosing a Jamii handle, with an Available check" className="ph-left" />
-          <Phone screen="receive" alt="A personal QR code and handle for receiving money" className="ph-right" />
+          <Phone screen="receive" alt="A personal QR code and handle for receiving money" className="ph-right galaxy" />
         </div>
       </div>
     </section>

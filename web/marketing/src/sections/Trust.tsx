@@ -55,7 +55,7 @@ export function Security() {
     <section className="security" id="security">
       <div className="wrap security-grid">
         <div className="security-phones">
-          <Phone screen="guardians" alt="Choosing three ways to recover a wallet" className="ph-left" />
+          <Phone screen="guardians" alt="Choosing three ways to recover a wallet" className="ph-left galaxy" />
           <Phone
             screen="recoveryalert"
             alt="A lock screen alert: Someone is trying to recover your wallet"

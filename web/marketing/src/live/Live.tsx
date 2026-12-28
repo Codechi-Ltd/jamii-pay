@@ -14,7 +14,7 @@ const MODULES = import.meta.glob<ScreenModule>('./screens/*.tsx');
 // Phones never show a desktop scrollbar.
 const FRAME = `
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
-.surface{all:initial;display:block;position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;overflow:hidden}
+.surface{all:initial;display:block;position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;transform:scale(var(--fit));overflow:hidden}
 .hand{position:absolute;left:0;top:0;z-index:99;opacity:0;pointer-events:none;transform:translate(195px,790px);transition:transform .55s cubic-bezier(.3,.9,.3,1),opacity .25s}
 .hand.on{opacity:1}
 /* The tip of the finger is the point that touches: 44% across and 7% down the drawing. */
@@ -98,17 +98,15 @@ export function Live({ screen, theme, play = true, onPaid, data }: LiveProps) {
 
   const on = !!(root && mod && turn);
 
+  // The screen is drawn at 390 wide and scaled to the phone. The scale sits on the host, so it outlives each replay.
   useLayoutEffect(() => {
-    if (!on) return;
     const el = host.current!;
-    const fit = () => {
-      if (surface.current) surface.current.style.transform = `scale(${el.offsetWidth / 390})`;
-    };
+    const fit = () => el.style.setProperty('--fit', String(el.offsetWidth / 390));
     fit();
     const watch = new ResizeObserver(fit);
     watch.observe(el);
     return () => watch.disconnect();
-  }, [on, run]);
+  }, []);
 
   useEffect(() => {
     if (!on || !root || !board.current || !surface.current) return;

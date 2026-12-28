@@ -1,6 +1,6 @@
 /* JamiiPay marketing site.
    Tokens match the app's new look (app/lib/src/theme/app_colors.dart).
-   Shape rule: buttons are pills, cards are 28px, phones are 46px.
+   Shape rule: buttons are pills, cards are 28px, phones have the corners of the real ones.
    Layers: 50 nav, 100 preloader. */
 
 :root {
@@ -20,8 +20,9 @@
   --action: #2f6bff;
   --link: #7fa6ff;
   --nav: rgba(10, 10, 12, 0.78);
-  --bezel: #1b1b1f;
-  --bezel-line: rgba(255, 255, 255, 0.16);
+  --metal: linear-gradient(112deg, #8b8b90 0%, #4a4a4f 9%, #6d6d72 30%, #3c3c41 52%, #77777c 74%, #46464b 91%, #94949a 100%);
+  --metal-galaxy: linear-gradient(112deg, #7f8794 0%, #3d434e 10%, #59606d 46%, #343a45 72%, #868e9c 100%);
+  --button: #5b5b61;
   --phone-shadow: 0 50px 90px -30px rgba(0, 0, 0, 0.9);
   --stage: radial-gradient(50% 50% at 50% 50%, rgba(47, 107, 255, 0.26), rgba(47, 107, 255, 0) 72%);
   color-scheme: dark;
@@ -38,8 +39,9 @@
   --action: #1f5bd8;
   --link: #1f5bd8;
   --nav: rgba(245, 246, 248, 0.84);
-  --bezel: #101014;
-  --bezel-line: rgba(255, 255, 255, 0.2);
+  --metal: linear-gradient(112deg, #d9d6d0 0%, #9c9994 9%, #c9c6c0 30%, #8f8c87 52%, #d2cfc9 74%, #a09d97 91%, #e4e1dc 100%);
+  --metal-galaxy: linear-gradient(112deg, #ccd3de 0%, #8b93a1 10%, #b3bbc8 46%, #7f8896 72%, #d5dbe5 100%);
+  --button: #a3a09b;
   --phone-shadow: 0 50px 90px -34px rgba(20, 30, 60, 0.42);
   --stage: radial-gradient(50% 50% at 50% 50%, rgba(31, 91, 216, 0.17), rgba(31, 91, 216, 0) 72%);
   color-scheme: light;
@@ -147,19 +149,30 @@ section { position: relative; }
 .sheet nav a:active { color: var(--link); }
 
 /* Phone */
-.phone {
-  position: relative; width: 300px; padding: 9px; border-radius: 48px; background: var(--bezel);
-  box-shadow: inset 0 0 0 1.5px var(--bezel-line), inset 0 0 0 4px #000, var(--phone-shadow);
+/* Everything is a share of the phone's width (cqw), so the edges stay as thin as on the real thing at every size. */
+.phone { --corner: 15.4cqw; position: relative; width: 300px; container-type: inline-size; isolation: isolate; }
+/* The metal around the glass */
+.phone::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--corner); background: var(--metal); box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.35), var(--phone-shadow); }
+/* The side buttons: action, volume up and down on the left, power on the right */
+.phone::after {
+  content: ''; position: absolute; inset: 0 -0.55cqw; z-index: -2; background-repeat: no-repeat;
+  background-image: linear-gradient(var(--button), var(--button)), linear-gradient(var(--button), var(--button)), linear-gradient(var(--button), var(--button)), linear-gradient(var(--button), var(--button));
+  background-size: 2cqw 3.4%, 2cqw 6.6%, 2cqw 6.6%, 2cqw 10.4%; background-position: 0 18.5%, 0 27%, 0 35.6%, 100% 31%;
 }
+.phone-glass { position: relative; overflow: hidden; margin: 1.9cqw; border-radius: calc(var(--corner) - 1.9cqw); aspect-ratio: 390 / 844; background: var(--surf); box-shadow: 0 0 0 1.35cqw #000; }
+/* A Samsung Galaxy: squarer corners, a punch-hole camera, and all its buttons on the right */
+.galaxy { --corner: 9cqw; --island: none; --metal: var(--metal-galaxy); }
+.galaxy::after { background-size: 0 0, 0 0, 2cqw 10.6%, 2cqw 6.2%; background-position: 0 0, 0 0, 100% 22.6%, 100% 36.4%; }
+.galaxy .phone-glass::before { content: ''; position: absolute; left: 50%; top: 1.5%; z-index: 2; width: 5.4cqw; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: radial-gradient(circle at 42% 38%, #2a3560 0 14%, #0a0c16 34%, #000 60%); }
+/* The claim page keeps its address in the middle, so this one has its camera in the corner. */
+.t-claim .phone-glass::before { left: 9%; }
 /* Same phone, scaled down for tiles */
-.phone-sm { width: 100%; max-width: 276px; padding: 7px; border-radius: 40px; }
-.phone-sm .phone-glass { border-radius: 33px; }
-.phone-glass { position: relative; overflow: hidden; border-radius: 39px; aspect-ratio: 390 / 844; background: var(--surf); }
+.phone-sm { width: 100%; max-width: 276px; }
 .shot { position: relative; width: 100%; height: 100%; }
 .shot img { width: 100%; height: 100%; object-fit: cover; }
 /* The phone's camera cut-out. The live screen has its own, which opens when money arrives. */
-/* No cut-out on the group cards, which have no phone around them, or on the claim page, whose address is there. */
-.swap-shot, .t-claim { --island: none; }
+/* The group cards have no phone around them, so no cut-out either. */
+.swap-shot { --island: none; }
 .shot::after { content: ''; display: var(--island, block); position: absolute; left: 36.15%; top: 1.07%; width: 27.7%; height: 3.67%; border-radius: 99px; background: #050507; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
 .shot:has(.is-live)::after { display: none; }
 .live { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 390 / 844; overflow: hidden; opacity: 0; background: var(--bg); transition: opacity 0.35s; }
@@ -191,6 +204,8 @@ section { position: relative; }
 }
 .globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 0.8s var(--ease); }
 .globe canvas.is-on { opacity: 1; }
+/* The hero ends before the world does, so it sinks into the page instead of being cut. */
+.globe::after { content: ''; position: absolute; inset: 60% -10% 0; background: linear-gradient(transparent, var(--bg) 88%); }
 .globe-cargo { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 4px; border-radius: 99px; opacity: 0; background: #fff; color: #0b0b0f; box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35); will-change: transform; }
 .globe-cargo img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 .globe-cargo b { font-size: 15px; letter-spacing: -0.02em; }

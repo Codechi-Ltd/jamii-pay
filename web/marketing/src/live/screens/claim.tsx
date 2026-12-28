@@ -523,7 +523,7 @@ class Claim extends Board {
                     </div>{' '}
                   </section>
                   <p style={{ margin: '0 2px', fontSize: '15px', lineHeight: '1.5', color: v.t.ink2 }}>
-                    {'Enter your M-Pesa number to claim it — no app install needed.'}
+                    {'Enter your M-Pesa number to claim it, no app install needed.'}
                   </p>
                   <div className={v.fieldCls} style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
                     <label

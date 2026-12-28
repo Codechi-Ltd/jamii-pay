@@ -114,7 +114,7 @@ export function More() {
           <SpotlightCard {...spot} className="tile t-claim" data-reveal>
             <h3>Pay people without the app</h3>
             <p>Send a link. They claim it to M-Pesa. Not claimed in 72 hours? It comes back to you. Sent it by mistake? Cancel it before they claim.</p>
-            <Phone className="phone-sm" screen="claim" alt="The claim page: You’ve got $25.00, with a Claim now button" />
+            <Phone className="phone-sm galaxy" screen="claim" alt="The claim page: You’ve got $25.00, with a Claim now button" />
           </SpotlightCard>
 
           <SpotlightCard {...spot} className="tile t-topup" data-reveal>
@@ -145,7 +145,7 @@ export function More() {
                 </li>
               </ul>
             </div>
-            <Phone className="phone-sm" screen="hidesavings" alt="Choosing the secret gesture that reveals hidden savings" />
+            <Phone className="phone-sm galaxy" screen="hidesavings" alt="Choosing the secret gesture that reveals hidden savings" />
           </SpotlightCard>
         </div>
       </div>
