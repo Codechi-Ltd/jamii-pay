@@ -17,7 +17,7 @@ export function usePreloader(onReveal: () => void) {
     }
     pauseScroll();
     let left = false;
-    let fade: gsap.core.Tween | undefined;
+    let fade: Animation | undefined;
     let lift: Animation | undefined;
     let wait = 0;
     let frame = 0;
@@ -42,7 +42,7 @@ export function usePreloader(onReveal: () => void) {
           return;
         }
         // The page starts up while the cover still hides it, and only then does the cover lift.
-        // The lift is a browser animation of transform alone, so a busy page can't make it stutter.
+        // Both moves are browser animations of transform and opacity, so a busy page can't make them stutter.
         const uncover = () => {
           lift = el.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], {
             duration: LIFT_MS,
@@ -51,16 +51,15 @@ export function usePreloader(onReveal: () => void) {
           });
           lift.onfinish = done;
         };
-        fade = gsap.to('.pl-inner', {
-          scale: 0.9,
-          autoAlpha: 0,
-          duration: 0.45,
-          ease: 'power2.in',
-          onComplete: () => {
-            onReveal();
-            frame = requestAnimationFrame(() => (frame = requestAnimationFrame(uncover)));
-          },
+        fade = el.querySelector('.pl-inner')!.animate([{}, { opacity: 0, transform: 'scale(0.9)' }], {
+          duration: 450,
+          easing: 'cubic-bezier(0.55, 0, 1, 0.45)',
+          fill: 'forwards',
         });
+        fade.onfinish = () => {
+          onReveal();
+          frame = requestAnimationFrame(() => (frame = requestAnimationFrame(uncover)));
+        };
       }, Math.max(0, MIN_SHOW - performance.now()));
     };
 
@@ -77,7 +76,7 @@ export function usePreloader(onReveal: () => void) {
       window.clearTimeout(giveUp);
       window.clearTimeout(wait);
       cancelAnimationFrame(frame);
-      fade?.kill();
+      fade?.cancel();
       lift?.cancel();
     };
   }, [onReveal]);

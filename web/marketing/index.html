@@ -17,6 +17,7 @@
     <link rel="icon" type="image/png" href="/favicon-64.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/logo-384.png" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="./node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2" />
     <script>
       // Resolve the theme before first paint so nothing flashes.
       (function () {
@@ -33,7 +34,8 @@
     </script>
     <style>
       /* Preloader: same design as the app's opening screen. Inlined so it shows
-         on a slow network before any CSS or JS file has arrived. */
+         on a slow network before any CSS or JS file has arrived. Everything that loops moves by
+         transform or opacity alone, so it keeps running while the page's code loads. */
       html { background: #000; }
       html[data-theme='light'] { background: #f5f6f8; }
       #preloader {
@@ -50,11 +52,18 @@
       }
       .pl-inner { display: grid; justify-items: center; gap: 26px; }
       .pl-ring { position: relative; width: 168px; height: 168px; }
-      .pl-orbit { position: absolute; inset: 0; animation: pl-spin 1.6s linear infinite; }
-      .pl-orbit circle { fill: none; stroke-width: 4; }
+      .pl-ring svg { position: absolute; inset: 0; display: block; }
+      .pl-ring circle { fill: none; stroke-width: 4; }
+      /* Two turns on top of each other, one steady and one easing, so the arc speeds up and slows down. */
+      .pl-orbit, .pl-lead { position: absolute; inset: 0; will-change: transform; }
+      .pl-orbit { animation: pl-spin 2s linear infinite; }
+      .pl-lead { animation: pl-spin 2s ease-in-out infinite; }
       .pl-track { stroke: var(--pl-track); }
-      .pl-arc { stroke: url(#pl-grad); stroke-linecap: round; animation: pl-arc 1.6s ease-in-out infinite; }
+      .pl-arc { stroke: url(#pl-grad); stroke-linecap: round; stroke-dasharray: 150 315; stroke-dashoffset: 133; }
       .pl-logo { position: absolute; left: 40px; top: 40px; width: 88px; height: 88px; border-radius: 24px; animation: pl-breathe 2.2s ease-in-out infinite; }
+      /* The words wait for their font, so they never change shape on screen. */
+      .pl-word, .pl-sub { opacity: 0; transition: opacity 0.3s; }
+      .has-font :is(.pl-word, .pl-sub) { opacity: 1; }
       .pl-word { font-weight: 800; font-size: 28px; letter-spacing: -0.6px; line-height: 1; }
       .pl-sub { display: flex; align-items: center; gap: 6px; margin-top: -14px; font-size: 14px; color: var(--pl-ink2); }
       .pl-dots i { display: inline-block; width: 5px; height: 5px; margin: 0 2px; border-radius: 999px; background: currentColor; animation: pl-dot 1.2s ease-in-out infinite; }
@@ -70,10 +79,9 @@
       .pl-slow small { font-size: 12.5px; color: var(--pl-ink2); }
       .pl-spin { width: 16px; height: 16px; border-radius: 999px; border: 2px solid currentColor; border-right-color: transparent; animation: pl-spin 0.8s linear infinite; }
       @keyframes pl-spin { to { transform: rotate(360deg); } }
-      @keyframes pl-arc { 0% { stroke-dasharray: 24 441; stroke-dashoffset: 0; } 50% { stroke-dasharray: 190 275; stroke-dashoffset: -60; } 100% { stroke-dasharray: 24 441; stroke-dashoffset: -441; } }
       @keyframes pl-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
       @keyframes pl-dot { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-      @media (prefers-reduced-motion: reduce) { .pl-orbit, .pl-arc, .pl-logo, .pl-dots i, .pl-spin { animation: none; } .pl-arc { stroke-dasharray: 160 305; } }
+      @media (prefers-reduced-motion: reduce) { .pl-orbit, .pl-lead, .pl-logo, .pl-dots i, .pl-spin { animation: none; } }
     </style>
     <noscript><style>#preloader { display: none; }</style></noscript>
   </head>
@@ -81,17 +89,23 @@
     <div id="preloader" role="status" aria-label="Loading JamiiPay">
       <div class="pl-inner">
         <div class="pl-ring">
-          <svg class="pl-orbit" width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">
-            <defs>
-              <linearGradient id="pl-grad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#39B94A" />
-                <stop offset="0.5" stop-color="#2F6BFF" />
-                <stop offset="1" stop-color="#FF5F3A" />
-              </linearGradient>
-            </defs>
+          <svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">
             <circle class="pl-track" cx="84" cy="84" r="74" />
-            <circle class="pl-arc" cx="84" cy="84" r="74" />
           </svg>
+          <div class="pl-orbit">
+            <div class="pl-lead">
+              <svg width="168" height="168" viewBox="0 0 168 168" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pl-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#39B94A" />
+                    <stop offset="0.5" stop-color="#2F6BFF" />
+                    <stop offset="1" stop-color="#FF5F3A" />
+                  </linearGradient>
+                </defs>
+                <circle class="pl-arc" cx="84" cy="84" r="74" />
+              </svg>
+            </div>
+          </div>
           <img class="pl-logo" src="/logo-384.png" alt="" width="88" height="88" />
         </div>
         <div class="pl-word">JamiiPay</div>
@@ -102,6 +116,16 @@
         <span><b>Taking longer than usual</b><small>Your network is slow. Still loading.</small></span>
       </div>
     </div>
+    <script>
+      // Show the words once their font is in, or after a second without it.
+      (function () {
+        var show = function () {
+          document.getElementById('preloader')?.classList.add('has-font');
+        };
+        document.fonts.load("800 28px 'Plus Jakarta Sans Variable'").then(show, show);
+        setTimeout(show, 1000);
+      })();
+    </script>
     <div id="root"></div>
     <noscript>
       <p style="padding: 24px; font-family: sans-serif">
