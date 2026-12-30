@@ -42,7 +42,7 @@
         position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
         background: var(--pl-glow), var(--pl-bg); color: var(--pl-ink);
         font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
-        clip-path: inset(0 0 0 0);
+        will-change: transform;
       }
       html[data-theme='light'] #preloader {
         --pl-bg: #f5f6f8; --pl-ink: #0b0b0f; --pl-ink2: #4b4f5c; --pl-track: #e3e6ec; --pl-card: rgba(255, 255, 255, 0.9); --pl-line: #e6e8ee;

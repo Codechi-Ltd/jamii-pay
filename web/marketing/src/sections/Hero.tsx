@@ -9,10 +9,15 @@ import { GetApp } from '../ui';
 import { reducedMotion } from '../smooth';
 import { dollars, PAYMENTS, type Payment } from '../payments';
 
+/** The cover is still lifting when the hero starts, so it waits this long (seconds) to be seen. */
+const LIFT = 0.35;
+
 export function Hero({ ready }: { ready: boolean }) {
   const root = useRef<HTMLElement>(null);
   const still = reducedMotion();
   const globe = useRef<GlobeApi>(null);
+  // The phones arrive as still pictures and come alive once they have landed.
+  const [landed, setLanded] = useState(false);
   // The back phone is the sender's. What it sends flies over the globe and lands on the front phone.
   const [sending, setSending] = useState<Payment | null>(null);
   const onPaid = useCallback((payment: Payment) => {
@@ -29,9 +34,10 @@ export function Hero({ ready }: { ready: boolean }) {
       if (!ready || still) return;
       gsap
         .timeline({ defaults: { ease: 'expo.out', duration: 1.3 } })
-        .from('.hero-front', { y: 140, autoAlpha: 0, rotate: 6 }, 0.05)
-        .from('.hero-back', { y: 180, autoAlpha: 0, rotate: -10 }, 0.18)
-        .from('.hero-sub, .hero-cta', { y: 26, autoAlpha: 0, stagger: 0.1, duration: 1 }, 0.45);
+        .from('.hero-front', { y: 140, autoAlpha: 0, rotate: 6 }, LIFT + 0.05)
+        .from('.hero-back', { y: 180, autoAlpha: 0, rotate: -10 }, LIFT + 0.18)
+        .from('.hero-sub, .hero-cta', { y: 26, autoAlpha: 0, stagger: 0.1, duration: 1 }, LIFT + 0.45)
+        .call(() => setLanded(true), [], LIFT + 1.35);
 
       // The phones drift apart as the hero leaves, so the scroll feels physical.
       const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true };
@@ -44,7 +50,7 @@ export function Hero({ ready }: { ready: boolean }) {
 
   const line = (text: string, className: string, wait: number) =>
     ready && !still ? (
-      <SplitText key={text} text={text} tag="span" className={className} textAlign="left" delay={28} duration={1.1 + wait} rootMargin="0px" />
+      <SplitText key={text} text={text} tag="span" className={className} textAlign="left" delay={28} duration={1.1 + wait} to={{ opacity: 1, y: 0, delay: LIFT }} rootMargin="0px" />
     ) : (
       <span className={className} style={{ visibility: ready ? 'visible' : 'hidden' }}>
         {text}
@@ -77,7 +83,7 @@ export function Hero({ ready }: { ready: boolean }) {
               screen="sentabroad"
               alt={`${PAYMENTS[0].name}'s phone in ${PAYMENTS[0].city}, confirming that ${dollars(PAYMENTS[0].amount)} was sent to Amina`}
               eager
-              play={ready && !!sending}
+              play={landed && !!sending}
               data={receipt ?? undefined}
             />
           </div>
@@ -87,7 +93,7 @@ export function Hero({ ready }: { ready: boolean }) {
               screen="home"
               alt="JamiiPay home screen with a balance of $1,240.50 and recent payments, one of them from London"
               eager
-              play={ready}
+              play={landed}
               onPaid={onPaid}
             />
           </div>

@@ -5,6 +5,7 @@ import { pauseScroll, reducedMotion, resumeScroll } from './smooth';
 const MIN_SHOW = 1100; // long enough to read as a moment, not a flash
 const SLOW_AFTER = 4000;
 const GIVE_UP = 10000; // never trap someone behind the loader
+const LIFT_MS = 900;
 
 /** Drives the preloader that index.html already painted, then hands over to the page. */
 export function usePreloader(onReveal: () => void) {
@@ -16,8 +17,12 @@ export function usePreloader(onReveal: () => void) {
     }
     pauseScroll();
     let left = false;
-    let tl: gsap.core.Timeline | undefined;
+    let fade: gsap.core.Tween | undefined;
+    let lift: Animation | undefined;
     let wait = 0;
+    let frame = 0;
+    // If the page is busy starting up, its animations wait for it instead of skipping ahead.
+    gsap.ticker.lagSmoothing(100, 16);
 
     const leave = () => {
       if (left) return;
@@ -29,17 +34,33 @@ export function usePreloader(onReveal: () => void) {
         const done = () => {
           el.remove();
           resumeScroll();
+          gsap.ticker.lagSmoothing(0); // Smooth scrolling needs the real time.
         };
         if (reducedMotion()) {
           onReveal();
           done();
           return;
         }
-        tl = gsap
-          .timeline({ onComplete: done })
-          .to('.pl-inner', { scale: 0.9, autoAlpha: 0, duration: 0.45, ease: 'power2.in' })
-          .to(el, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: 'expo.inOut' }, '-=0.1')
-          .call(onReveal, [], '-=0.6');
+        // The page starts up while the cover still hides it, and only then does the cover lift.
+        // The lift is a browser animation of transform alone, so a busy page can't make it stutter.
+        const uncover = () => {
+          lift = el.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], {
+            duration: LIFT_MS,
+            easing: 'cubic-bezier(0.76, 0, 0.24, 1)',
+            fill: 'forwards',
+          });
+          lift.onfinish = done;
+        };
+        fade = gsap.to('.pl-inner', {
+          scale: 0.9,
+          autoAlpha: 0,
+          duration: 0.45,
+          ease: 'power2.in',
+          onComplete: () => {
+            onReveal();
+            frame = requestAnimationFrame(() => (frame = requestAnimationFrame(uncover)));
+          },
+        });
       }, Math.max(0, MIN_SHOW - performance.now()));
     };
 
@@ -55,7 +76,9 @@ export function usePreloader(onReveal: () => void) {
       window.clearTimeout(slow);
       window.clearTimeout(giveUp);
       window.clearTimeout(wait);
-      tl?.kill();
+      cancelAnimationFrame(frame);
+      fade?.kill();
+      lift?.cancel();
     };
   }, [onReveal]);
 }

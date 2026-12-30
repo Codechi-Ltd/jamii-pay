@@ -16,6 +16,25 @@ import { Faq, Footer, Join } from './sections/Join';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+// Kept outside the component, so the reveal doesn't draw the whole page again.
+const REST = (
+  <>
+    <Statement />
+    <What />
+    <Handles />
+    <Abroad />
+    <GetPaid />
+    <Shared />
+    <More />
+    <Tutorial />
+    <Difference />
+    <People />
+    <Security />
+    <Join />
+    <Faq />
+  </>
+);
+
 export default function App() {
   const main = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
@@ -77,19 +96,7 @@ export default function App() {
       <Nav ready={ready} />
       <main id="main" ref={main}>
         <Hero ready={ready} />
-        <Statement />
-        <What />
-        <Handles />
-        <Abroad />
-        <GetPaid />
-        <Shared />
-        <More />
-        <Tutorial />
-        <Difference />
-        <People />
-        <Security />
-        <Join />
-        <Faq />
+        {REST}
       </main>
       <Footer />
     </ThemeProvider>

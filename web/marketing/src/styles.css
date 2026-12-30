@@ -50,7 +50,8 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; }
+/* The scrollbar keeps its space while the page is locked, so nothing shifts when it comes back. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 76px; scrollbar-gutter: stable; }
 html.is-locked { overflow: hidden; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -138,7 +139,7 @@ section { position: relative; }
 .nav-menu { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .nav:not(.is-ready) .nav-bar { opacity: 0; }
-  .nav.is-ready :is(.brand, .nav-links a, .nav-end) { animation: thaw 0.9s calc(0.25s + var(--i, 0) * 0.07s) var(--ease) backwards; }
+  .nav.is-ready :is(.brand, .nav-links a, .nav-end) { animation: thaw 0.9s calc(0.55s + var(--i, 0) * 0.07s) var(--ease) backwards; }
   .sheet[open] nav a { animation: thaw 0.7s calc(0.08s + var(--i) * 0.055s) var(--ease) backwards; }
 }
 @keyframes thaw { from { opacity: 0; filter: blur(12px); transform: translateY(-6px); } }
@@ -193,7 +194,7 @@ section { position: relative; }
 .hero-visual::before { content: ''; position: absolute; inset: -18% -30%; background: var(--stage); pointer-events: none; }
 .hero-copy { position: relative; z-index: 1; }
 /* The canvas is wider than the world (0.8 of it) so high flights have room above the edge. */
-.globe { --d: min(122dvh, 1120px); position: absolute; left: 50%; top: 50%; width: var(--d); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; opacity: 0; scale: 0.9; transition: opacity 1.2s var(--ease), scale 2.4s var(--ease); }
+.globe { --d: min(122dvh, 1120px); position: absolute; left: 50%; top: 50%; width: var(--d); aspect-ratio: 1; translate: -50% -50%; pointer-events: none; opacity: 0; scale: 0.9; transition: opacity 1.2s 0.25s var(--ease), scale 2.4s 0.25s var(--ease); }
 .globe.is-ready { opacity: 1; scale: 1; }
 .globe-ball {
   position: absolute; inset: 10%; border-radius: 50%;
