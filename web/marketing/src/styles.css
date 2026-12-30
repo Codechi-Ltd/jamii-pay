@@ -503,6 +503,12 @@ section { position: relative; }
   .world-tag, .world-in { padding: 2px 8px; font-size: 12px; }
 }
 
+/* The narrowest phones */
+@media (max-width: 350px) {
+  .nav .brand { gap: 8px; font-size: 17px; }
+  .nav .btn-sm { padding: 0 12px; font-size: 14px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }

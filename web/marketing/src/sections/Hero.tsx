@@ -66,7 +66,7 @@ export function Hero({ ready }: { ready: boolean }) {
             {line('Live easy.', 'hero-line hero-line-2', 0.25)}
           </h1>
           <p className="hero-sub">
-            Hold US dollars. Send to a Jamii handle. Top up and cash out with M-Pesa, from anywhere.
+            Hold US dollars. Send to a Jamii handle. Top up and cash out with <span className="nb">M-Pesa</span>, from anywhere.
           </p>
           <div className="hero-cta">
             <GetApp />

@@ -66,8 +66,9 @@ export default function App() {
           // After a jump down the page, whatever was skipped just appears, so it can't hold up what is on screen.
           const clearProps = 'transform,opacity,visibility';
           const here = batch.filter(el => el.getBoundingClientRect().bottom > 0);
-          gsap.set(batch.filter(el => !here.includes(el)), { clearProps });
-          gsap.to(here, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: 0.09, clearProps });
+          const skipped = batch.filter(el => !here.includes(el));
+          if (skipped.length) gsap.set(skipped, { clearProps });
+          if (here.length) gsap.to(here, { y: 0, autoAlpha: 1, duration: 1, ease: 'expo.out', stagger: 0.09, clearProps });
         },
       });
 

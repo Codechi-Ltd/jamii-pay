@@ -2,7 +2,7 @@ import { PlusIcon } from '@phosphor-icons/react';
 import { Phone } from '../Phone';
 import { GET_APP_URL } from '../links';
 import { Ribbons } from '../Ribbons';
-import { GetApp } from '../ui';
+import { GetApp, keepWhole } from '../ui';
 
 const STEPS = [
   ['Get an invite code', 'JamiiPay is invite-only for now. Codes come from Codechi.'],
@@ -98,7 +98,7 @@ export function Faq() {
                 {q}
                 <PlusIcon size={20} aria-hidden="true" />
               </summary>
-              <p>{a}</p>
+              <p>{keepWhole(a)}</p>
             </details>
           ))}
         </div>
@@ -120,7 +120,7 @@ export function Footer() {
       <div className="wrap">
         <p className="footer-note">
           JamiiPay is in invite-only early access on a test network, so balances aren’t real money yet. Names, amounts and
-          exchange rates on this page are examples. M-Pesa and other product names belong to their owners.
+          exchange rates on this page are examples. <span className="nb">M-Pesa</span> and other product names belong to their owners.
         </p>
         <div className="footer-main">
           <a className="brand" href="#top">

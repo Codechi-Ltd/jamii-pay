@@ -76,6 +76,14 @@ export function keepMeasured(el: HTMLElement): () => void {
 
 export const scrollToY = (y: number) => (lenis ? lenis.scrollTo(y) : window.scrollTo(0, y));
 
+/** Opens the page at the section a link points to. The browser can't: the sections don't exist yet when it looks. */
+export function goToLinked() {
+  const section = document.getElementById(window.location.hash.slice(1));
+  if (!section) return;
+  if (lenis) lenis.scrollTo(section, { immediate: true, force: true });
+  else section.scrollIntoView();
+}
+
 export const pauseScroll = () => {
   document.documentElement.classList.add('is-locked');
   lenis?.stop();

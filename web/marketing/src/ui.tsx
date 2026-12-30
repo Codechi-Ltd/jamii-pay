@@ -17,6 +17,10 @@ export function GetApp({ href = '#join', small }: { href?: string; small?: boole
   );
 }
 
+/** M-Pesa never splits over two lines. */
+export const keepWhole = (text: string): ReactNode[] =>
+  text.split(/(M-Pesa)/).map((part, i) => (i % 2 ? <span className="nb" key={i}>{part}</span> : part));
+
 export function Point({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <li className="point" data-reveal>

@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { Phone, Shot, type Screen } from '../Phone';
 import { scrollToY } from '../smooth';
+import { keepWhole } from '../ui';
 
 const STEPS: { title: string; body: string; screen: Screen; alt: string }[] = [
   {
@@ -104,7 +105,7 @@ export function Tutorial() {
                       {step.title}
                     </button>
                     <div className="tut-body">
-                      <p>{step.body}</p>
+                      <p>{keepWhole(step.body)}</p>
                     </div>
                     <Phone className="tut-inline" screen={step.screen} alt={step.alt} />
                   </li>

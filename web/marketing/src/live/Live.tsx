@@ -52,10 +52,15 @@ interface LiveProps {
   play?: boolean;
   onPaid?: (payment: Payment) => void;
   data?: object;
+  /** Plays through once and rests on the last frame, instead of starting over. */
+  once?: boolean;
 }
 
+/** How long a live screen takes to fade to the still picture. Matches .live in styles.css. */
+const FADE_MS = 350;
+
 /** A real app screen that plays while it is on screen and unmounts when it is not. */
-export function Live({ screen, theme, play = true, onPaid, data }: LiveProps) {
+export function Live({ screen, theme, play = true, onPaid, data, once }: LiveProps) {
   const host = useRef<HTMLDivElement>(null);
   const board = useRef<Board>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -94,9 +99,36 @@ export function Live({ screen, theme, play = true, onPaid, data }: LiveProps) {
 
   const [turn, setTurn] = useState(false);
   // Building or removing a whole app screen mid-scroll would drop frames, so it waits for the page to settle.
-  useEffect(() => whenStill(() => setTurn(seen && play)), [seen, play]);
+  useEffect(() => {
+    if (seen && play) return whenStill(() => setTurn(true));
+    // A card can dip out of view for a moment as it is swapped. That is not worth stopping for.
+    let cancel = () => {};
+    const timer = window.setTimeout(() => (cancel = whenStill(() => setTurn(false))), 400);
+    return () => {
+      window.clearTimeout(timer);
+      cancel();
+    };
+  }, [seen, play]);
 
   const on = !!(root && mod && turn);
+
+  // A screen that stops fades out first and is emptied after, or the phone would flash black.
+  const [kept, setKept] = useState(false);
+  const wasKept = useRef(false);
+  wasKept.current = kept;
+  useEffect(() => {
+    if (on) {
+      if (wasKept.current) setRun(n => n + 1); // Back before it was emptied: start from the top.
+      setKept(true);
+      return;
+    }
+    let cancel = () => {};
+    const timer = window.setTimeout(() => (cancel = whenStill(() => setKept(false))), FADE_MS + 50);
+    return () => {
+      window.clearTimeout(timer);
+      cancel();
+    };
+  }, [on]);
 
   // The screen is drawn at 390 wide and scaled to the phone. The scale sits on the host, so it outlives each replay.
   useLayoutEffect(() => {
@@ -113,11 +145,11 @@ export function Live({ screen, theme, play = true, onPaid, data }: LiveProps) {
     const abort = new AbortController();
     const stage = new Stage(root, board.current, surface.current, abort.signal, e => paid.current?.(e));
     const { run: script, rest } = PLAYS[screen];
-    void perform(script, stage, rest).then(done => done && setRun(n => n + 1));
+    void perform(script, stage, rest).then(done => done && !once && setRun(n => n + 1));
     return () => abort.abort();
     // A theme change repaints the screen but must not restart what it is doing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [on, root, screen, run]);
+  }, [on, root, screen, run, once]);
 
   // New data starts the screen from the top, so it animates in like the first time.
   const last = useRef(data);
@@ -129,7 +161,7 @@ export function Live({ screen, theme, play = true, onPaid, data }: LiveProps) {
   const Body = mod?.default;
   return (
     <div ref={host} className={`live ${on ? 'is-live' : ''}`} aria-hidden="true">
-      {on && Body && root
+      {(on || kept) && Body && root
         ? createPortal(
             <Guard key={run}>
               <style>{FRAME + mod.css}</style>

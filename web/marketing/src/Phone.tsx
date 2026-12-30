@@ -22,10 +22,12 @@ interface ShotProps {
   onPaid?: (payment: Payment) => void;
   /** What the screen should show. New data plays the screen again. */
   data?: object;
+  /** Plays through once and rests on the last frame. */
+  once?: boolean;
 }
 
 /** A still of the screen for slow networks and reduced motion, with the live screen playing on top. */
-export function Shot({ screen, alt, eager, play, onPaid, data }: ShotProps) {
+export function Shot({ screen, alt, eager, play, onPaid, data, once }: ShotProps) {
   const { theme } = useTheme();
   return (
     <div className="shot">
@@ -38,7 +40,7 @@ export function Shot({ screen, alt, eager, play, onPaid, data }: ShotProps) {
         decoding="async"
         draggable={false}
       />
-      {!reducedMotion() && <Live screen={screen} theme={theme} play={play} onPaid={onPaid} data={data} />}
+      {!reducedMotion() && <Live screen={screen} theme={theme} play={play} onPaid={onPaid} data={data} once={once} />}
     </div>
   );
 }

@@ -33,6 +33,12 @@ export function Shared() {
   const narrow = useNarrow();
   const w = narrow ? 212 : 288;
   const [front, setFront] = useState(0);
+  // The leaving card keeps its screen until the cards have landed, and only then does the next one start.
+  const [playing, setPlaying] = useState(0);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setPlaying(front), 850);
+    return () => window.clearTimeout(timer);
+  }, [front]);
   return (
     <section className="shared" id="shared">
       <div className="wrap shared-grid">
@@ -75,7 +81,7 @@ export function Shared() {
           >
             {GROUP_SCREENS.map((item, i) => (
               <Card key={item.screen} className="swap-shot">
-                <Shot screen={item.screen} alt={item.alt} play={i === front} />
+                <Shot screen={item.screen} alt={item.alt} play={i === playing} once />
               </Card>
             ))}
           </CardSwap>
@@ -107,25 +113,25 @@ export function More() {
             />
             <div className="tile-over">
               <h3>Get paid at work</h3>
-              <p>Show one QR code. Customers pay with JamiiPay or straight from M-Pesa.</p>
+              <p>Show one QR code. Customers pay with JamiiPay or straight from <span className="nb">M-Pesa</span>.</p>
             </div>
           </SpotlightCard>
 
           <SpotlightCard {...spot} className="tile t-claim" data-reveal>
             <h3>Pay people without the app</h3>
-            <p>Send a link. They claim it to M-Pesa. Not claimed in 72 hours? It comes back to you. Sent it by mistake? Cancel it before they claim.</p>
+            <p>Send a link. They claim it to <span className="nb">M-Pesa</span>. Not claimed in 72 hours? It comes back to you. Sent it by mistake? Cancel it before they claim.</p>
             <Phone className="phone-sm galaxy" screen="claim" alt="The claim page: You’ve got $25.00, with a Claim now button" />
           </SpotlightCard>
 
           <SpotlightCard {...spot} className="tile t-topup" data-reveal>
             <DeviceMobileIcon size={30} />
-            <h3>Top up with M-Pesa</h3>
+            <h3>Top up with <span className="nb">M-Pesa</span></h3>
             <p>Type an amount, approve the prompt on your phone. Done.</p>
           </SpotlightCard>
 
           <SpotlightCard {...spot} className="tile t-cash" data-reveal>
             <HandCoinsIcon size={30} />
-            <h3>Cash out to M-Pesa</h3>
+            <h3>Cash out to <span className="nb">M-Pesa</span></h3>
             <p>See the exact rate and our cut before you confirm.</p>
           </SpotlightCard>
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { gsap } from 'gsap';
-import { pauseScroll, reducedMotion, resumeScroll } from './smooth';
+import { goToLinked, pauseScroll, reducedMotion, resumeScroll } from './smooth';
 
 const MIN_SHOW = 1100; // long enough to read as a moment, not a flash
 const SLOW_AFTER = 4000;
@@ -39,11 +39,13 @@ export function usePreloader(onReveal: () => void) {
         if (reducedMotion()) {
           onReveal();
           done();
+          goToLinked();
           return;
         }
         // The page starts up while the cover still hides it, and only then does the cover lift.
         // Both moves are browser animations of transform and opacity, so a busy page can't make them stutter.
         const uncover = () => {
+          goToLinked();
           lift = el.animate([{ transform: 'none' }, { transform: 'translateY(-100%)' }], {
             duration: LIFT_MS,
             easing: 'cubic-bezier(0.76, 0, 0.24, 1)',

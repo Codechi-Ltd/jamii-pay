@@ -129,7 +129,7 @@ export function Abroad() {
               It arrives as dollars, in seconds. No agent, no queue, no form.
             </Point>
             <Point icon={<DeviceMobileIcon size={22} />} title="They choose what happens next">
-              Keep it in dollars, or cash out to M-Pesa when they need shillings.
+              Keep it in dollars, or cash out to <span className="nb">M-Pesa</span> when they need shillings.
             </Point>
           </ul>
         </div>
